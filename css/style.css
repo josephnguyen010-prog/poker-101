@@ -84,6 +84,9 @@ body:not(.flat) #pot.over{visibility:hidden}
 .checks li{display:flex;align-items:center;gap:8px;padding:7px 0}.checks li+li{border-top:1px solid var(--rule)}
 .checks span{flex:1}.checks b{max-width:45%;text-align:right;color:var(--soft)}.checks .yes b{color:var(--good)}
 .checks svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--soft);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.checks .yes svg{stroke:var(--good)}
+.jump{display:flex;flex-wrap:wrap;gap:8px}.jump+h3{margin-top:16px}#handsDlg h3{scroll-margin-top:76px}
+.biscuit{width:44px;height:44px;border-radius:50%;flex:none}.biscuit.big{width:84px;height:84px}
+.hello{display:flex;align-items:center;gap:11px;font-weight:700;line-height:1.35;padding-bottom:14px;border-bottom:2px solid var(--rule)}
 #rules{margin:0;padding-left:24px;display:grid;gap:7px}#rules li::marker{font-family:var(--head);font-weight:600}
 .bars{display:grid;gap:12px}
 .bar{font-size:15px;line-height:1.35}

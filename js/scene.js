@@ -357,7 +357,7 @@ const Scene = (() => {
     const potAt = POT();
     button.t.copy(seats[G.button].dealer); if (fresh && v.quiet) button.p.copy(button.t);
 
-    seats.forEach((s, i) => { if (!s.g) return; const p = G.players[i]; s.slumpTo = p.folded && !G.done ? 1 : 0; s.win = G.done && G.result.won[i] > 0; const free = p.folded || s.win; if (free && !s.free) s.light = v.quiet || calm.matches ? 0 : 1.5; s.free = free; s.reads = !G.done && !p.folded; s.now = !G.done && !v.focus && G.toAct === i; });
+    seats.forEach((s, i) => { if (!s.g) return; const p = G.players[i]; s.slumpTo = p.folded && !G.done ? 1 : 0; s.win = G.done && G.result.won[i] > 0; const free = p.folded || s.win; if (free && !s.free) s.light = v.quiet || calm.matches ? 0 : 1.5; s.free = free; s.reads = !G.done && !p.folded; s.now = !G.done && !v.talk && G.toAct === i; });
     // Paws go to the lower corners of the cards, or rest on the table after a fold.
     seats.forEach((s, i) => {
       if (G.done || G.players[i].folded) s.pick = null;

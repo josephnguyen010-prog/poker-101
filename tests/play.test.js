@@ -4,7 +4,7 @@ const test = require('node:test'), assert = require('node:assert');
 require('node:test')('each lesson has new words and a question with one right answer and a reason for all', () => {
   const assert = require('node:assert');
   for (const l of require('../js/lessons.js')) {
-    assert(l.words.length >= 2 && l.words.length <= 3 && l.words.every(w => w.length === 2 && w.every(Boolean)), l.title);
+    assert(l.words.length >= 2 && l.words.length <= 6 && l.words.every(w => w.length === 2 && w.every(Boolean)), l.title);
     assert(l.quiz.ask.endsWith('?') && l.quiz.answers.length === 3 && l.quiz.answers[l.quiz.right] && l.quiz.answers.every(a => a.length === 2 && a.every(Boolean)), l.title);
   }
 });
@@ -59,6 +59,10 @@ test('taught hands go as written when you follow the coach', () => {
     if (!ok) bad[i + ':' + moves] = (bad[i + ':' + moves] || 0) + 1;
   });
   assert.deepEqual(bad, {});
+});
+test('every lesson says hello, and no poker word is missing from the lessons', () => {
+  assert(L[0].steps[0].hello && L.slice(1).every(l => l.hello)); const words = L.flatMap(l => l.words.map(w => w[0])); assert.equal(new Set(words).size, words.length);
+  for (const w of ['Pot', 'Blinds', 'Flop', 'Turn', 'River', 'Fold', 'Check', 'Bet', 'Bluff', 'Draw', 'Showdown']) assert(words.includes(w), w);
 });
 test('the three questions about your two cards', () => {
   const yes = s => C.checks(E.cards(s)).map(c => +c.yes).join('');

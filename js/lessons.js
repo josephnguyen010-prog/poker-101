@@ -8,9 +8,10 @@ const Lessons = [
     hands: ['Ah Kc', '9c 4d', 'Jc 6s', '9d 8d'], board: 'Kd 8s 3h 5c 2s',
     bots: { owl: 'ffff', fox: 'ffff', bear: 'cccc' },
     steps: [
+      { hello: true, title: 'Welcome! I am Biscuit.', text: 'I am the dealer, and I will teach you poker. You do not need to know anything yet. We play one hand together, slowly. I explain every new word when it comes up. You cannot do anything wrong here.' },
       { at: 'pot', title: 'What are we trying to do?', text: 'Win the chips in the middle. That pile is called the pot. You can win it in two ways: have the best cards at the end, or be the only one who did not give up. The chips are only pretend.' },
       { at: 'hero', title: 'These two cards are yours', text: 'Only you can see them. Owl, Fox and Bear have two secret cards each, too.' },
-      { at: 'board', title: 'These cards are for everyone', text: 'Five cards will go here, a few at a time. Everybody shares them. You mix them with your two cards and use the best five.' },
+      { at: 'board', title: 'These cards are for everyone', text: 'Everybody shares the five cards that go here. First come three, called the flop. Then one more, called the turn. Then the last one, called the river. You mix them with your two cards and use the best five.' },
       { at: 'pot', title: 'Why are there chips already?', text: 'Two players must pay a little before the cards come, so there is something to win. Those are called blinds. This time Owl paid 5 and Fox paid 10. Everybody gets a turn at this, so some hands it will be you.' },
       { at: 'pot', title: 'Taking turns', text: 'We go around the table. On your turn you pay to stay in, ask for more, or give up. When everyone who is left has paid the same, the next shared cards come. One whole round like this is called a hand.' },
       { at: 'hero', title: 'Are they good cards?', text: 'High cards go 10, jack, queen, king, ace. A suit is the shape on the card, like hearts. Now ask three things:', checks: true, then: 'A pair, or two high cards? Play. Only the last one? Maybe, if you choose late and nobody raised. All no? Fold. Ace and king are the two highest cards, so this is a great start!' }
@@ -23,7 +24,7 @@ const Lessons = [
     ],
     end: 'You just played a whole hand. It always goes the same way: your two cards, three shared cards, one more, one more, then show.',
     rule: 'Two cards are yours. Five are for everyone. The best five win.',
-    words: [['Pot', 'The chips in the middle. The winner takes them all.'], ['Blinds', 'A few chips that two players must pay before the cards come.'], ['Fold', 'Give up this hand. You pay nothing more, but the chips you already put in stay in the pot.']],
+    words: [['Pot', 'The chips in the middle. The winner takes them all.'], ['Blinds', 'A few chips that two players must pay before the cards come.'], ['Flop', 'The first three shared cards. They come all at once.'], ['Turn', 'The fourth shared card.'], ['River', 'The fifth and last shared card.'], ['Fold', 'Give up this hand. You pay nothing more, but the chips you already put in stay in the pot.']],
     quiz: { ask: 'Everyone else folds. What do you do to win the pot?', right: 1, answers: [
       ['Show my two cards', 'No need! You only show your cards if somebody else is still playing at the end.'],
       ['Nothing. It is mine', 'Nobody is left to beat you, so you win at once. You can keep your cards secret.'],
@@ -31,13 +32,13 @@ const Lessons = [
     ] }
   },
   {
-    title: 'What beats what', about: 'Pairs, straights and flushes', button: 0,
+    title: 'What beats what', hello: 'Now you know how a hand goes. Next: which cards win?', about: 'Pairs, straights and flushes', button: 0,
     hands: ['9h 9s', 'Ac 3c', '7d 5s', 'Kh Qd'], board: '9d Kc 4c 4s 2h',
     bots: { owl: 'ffff', fox: 'ffff', bear: 'cccc' },
     steps: [
       { at: 'hero', title: 'Look for cards that match', text: 'You have two nines. Two the same is a pair. Three the same is better. Four the same is amazing.' },
       { at: 'board', title: 'Cards can make a team, too', text: 'Five in a row, like 5 6 7 8 9, is a straight. Five of the same suit, like five hearts, is a flush. Both beat three the same.' },
-      { at: 'hero', title: 'Same thing? Bigger wins', text: 'If you both have a pair, the bigger pair wins. The ace is the biggest card. The 2 is the smallest. Forgot what beats what? Press “Hand rankings” any time.' }
+      { at: 'hero', title: 'Same thing? Bigger wins', text: 'If you both have a pair, the bigger pair wins. The ace is the biggest card. The 2 is the smallest. Forgot what beats what? Press “Hands and words” any time.' }
     ],
     notes: [
       'You already have a pair before any shared cards come. That is a lovely start.',
@@ -50,12 +51,12 @@ const Lessons = [
     words: [['Straight', 'Five cards in a row, like 5 6 7 8 9. Any suits.'], ['Flush', 'Five cards of the same suit. The numbers do not matter.'], ['Full house', 'Three the same and two the same, like three nines and two fours.']],
     quiz: { ask: 'You have three eights. Bear has a flush. Who wins?', right: 0, answers: [
       ['Bear', 'A flush is five cards of one suit. It is harder to get, so it beats three the same.'],
-      ['You', 'Three the same is good, but a flush is better. Check “Hand rankings” if you forget.'],
+      ['You', 'Three the same is good, but a flush is better. Check “Hands and words” if you forget.'],
       ['Nobody. You share it', 'You only share the pot when both hands are just as good.']
     ] }
   },
   {
-    title: 'Saying no is good', about: 'When to fold', button: 1,
+    title: 'Saying no is good', hello: 'You do not have to play every hand. Let me show you when to say no.', about: 'When to fold', button: 1,
     hands: ['7c 2d', 'Qs Jd', 'Td 9c', 'Ah 5s'], board: 'Ks Jh 4c 8d 3h',
     bots: { owl: 'cccc', fox: 'cccc', bear: 'cccc' },
     steps: [
@@ -73,7 +74,7 @@ const Lessons = [
     ] }
   },
   {
-    title: 'Going last is best', about: 'Why the round D matters', button: 0,
+    title: 'Going last is best', hello: 'Where you sit matters. Let us look at the round D.', about: 'Why the round D matters', button: 0,
     hands: ['Kd Tc', 'Qc 3h', '9c 8c', 'Js 4h'], board: 'Th 7s 2c 4d 3s',
     bots: { owl: 'ffff', fox: 'cccc', bear: 'ffff' },
     steps: [
@@ -96,7 +97,7 @@ const Lessons = [
     ] }
   },
   {
-    title: 'Good cards? Ask for chips', about: 'How much to bet', button: 2,
+    title: 'Good cards? Ask for chips', hello: 'You have good cards. How do you win more with them?', about: 'How much to bet', button: 2,
     hands: ['As Qd', 'Jh 4s', 'Tc 3d', '7c 6c'], board: 'Qc 7h 3s Js 2d',
     bots: { owl: 'ffff', fox: 'ffff', bear: 'cccc' },
     steps: [
@@ -119,7 +120,7 @@ const Lessons = [
     ] }
   },
   {
-    bars: true, title: 'Is it a good deal?', about: 'When to pay for one more card', button: 0,
+    bars: true, title: 'Is it a good deal?', hello: 'This one has a little counting, but I do the counting for you.', about: 'When to pay for one more card', button: 0,
     hands: ['Jh Th', '8c 3d', 'As 8s', '9s 4c'], board: 'Ah 6h 2c 9c 4h',
     bots: { owl: 'ffff', fox: ['c', 'b50', 'b33', 'c'], bear: 'ffff' },
     steps: [
@@ -142,7 +143,7 @@ const Lessons = [
     ] }
   },
   {
-    bars: true, title: 'Who is fibbing?', about: 'Bluffs, and who makes them', button: 1,
+    bars: true, title: 'Who is fibbing?', hello: 'Some players pretend. Let me show you who.', about: 'Bluffs, and who makes them', button: 1,
     hands: ['Ac Td', 'Js 5d', '8h 7h', '9c 4h'], board: 'Qs Tc 4d 2c 3d',
     bots: { owl: 'ffff', fox: ['c', 'b50', 'b50', 'b50'], bear: 'ffff' },
     steps: [
@@ -165,7 +166,7 @@ const Lessons = [
     ] }
   },
   {
-    title: 'Good hands can go bad', about: 'When to let go', button: 3,
+    title: 'Good hands can go bad', hello: 'This is the last lesson, and the hardest thing in poker: letting go.', about: 'When to let go', button: 3,
     hands: ['Qs Qd', 'Ad Jd', '9h 5c', 'Th 3s'], board: 'Ac Kd 8s 5h 2c',
     bots: { owl: ['c', 'b100', 'b75', 'b75'], fox: 'ffff', bear: 'ffff' },
     steps: [
