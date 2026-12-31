@@ -141,10 +141,14 @@ const Scene = (() => {
     glow = new T.PointLight('#ff9a50', 34, 22, 1.4); glow.position.set(4.1, GROUND + 1.9, -6); scene.add(glow);
     const lit = new T.PointLight('#ffd9a0', 22, 16, 1.5); lit.position.set(14.6, GROUND + 5.4, -5.4); scene.add(lit); plain(new T.CylinderGeometry(.55, 1.15, 1.3, 12), '#ffdf9e', 14.6, 5.6, -5.8);
     for (const [x, y] of [[-2.1, 4.52], [-1.7, 4.32]]) { const c = plain(new T.ConeGeometry(.07, .26, 6), '#ffd25e', 4.1 + x, y, -7.9); c.scale.z = .6; }
-    // a string of lights along the wall
-    const HOOKS = [[-17, 7], [-11.3, 7], [-5.6, 7], [1.3, 7.85], [6.9, 7.85], [11.6, 7], [17.2, 7]]; // it goes up and over the painting
-    const at = x => { const i = HOOKS.findIndex(h => h[0] > x), [a, p] = HOOKS[i - 1], [b, q] = HOOKS[i], t = (x - a) / (b - a); return p + (q - p) * t - (i === 4 ? .2 : .75) * Math.sin(t * Math.PI); }, wire = []; for (let x = -16.5; x < 16.5; x += .3) wire.push(['box', '#2a1c14', x + .15, at(x + .15), 0, .34, .04, .04, 0, 0, Math.atan2(at(x + .3) - at(x), .3)]);
-    put(wire, 0, -7.6).castShadow = false; const bulbs = new T.InstancedMesh(new T.SphereGeometry(.12, 8, 6), bulbMat, 34); for (let i = 0; i < 34; i++) bulbs.setMatrixAt(i, new T.Matrix4().makeTranslation(-16.4 + i, GROUND + at(-16.4 + i) - .15, -7.55)); bulbs.frustumCulled = false; scene.add(bulbs);
+    // one string of lights all the way round the room: every hook at the same height, one in each corner, and two on the chimney so it goes round the front of it
+    const X = 16.35, FAR = -8.75, DOOR = 20.55, hooks = [], along = (x, z, x2, z2, n) => { for (let k = 0; k < n; k++) hooks.push([x + (x2 - x) * k / n, z + (z2 - z) * k / n]); };
+    along(-X, FAR, 1.6, FAR, 3); hooks.push([1.6, -7.75], [6.6, -7.75], [11.5, FAR]); along(X, FAR, X, DOOR, 5); along(X, DOOR, -X, DOOR, 6); along(-X, DOOR, -X, FAR, 5);
+    const wire = [], lamps = [], STEPS = 14, sag = t => 9.7 - .8 * Math.sin(t * Math.PI);
+    hooks.forEach(([x, z], i) => { const [x2, z2] = hooks[(i + 1) % hooks.length], dx = x2 - x, dz = z2 - z, len = Math.hypot(dx, dz), n = Math.round(len / .95), turn = Math.atan2(-dz, dx);
+      for (let k = 0; k < STEPS; k++) { const a = sag(k / STEPS), b = sag((k + 1) / STEPS), t = (k + .5) / STEPS, run = len / STEPS; wire.push(['box', '#2a1c14', x + dx * t, (a + b) / 2, z + dz * t, Math.hypot(run, b - a) + .03, .04, .04, 0, turn, Math.atan2(b - a, run)]); }
+      for (let k = 0; k < n; k++) { const t = (k + .5) / n; lamps.push(new T.Matrix4().makeTranslation(x + dx * t, GROUND + sag(t) - .15, z + dz * t)); } });
+    put(wire, 0, 0).castShadow = false; const bulbs = new T.InstancedMesh(new T.SphereGeometry(.12, 8, 6), bulbMat, lamps.length); lamps.forEach((m, i) => bulbs.setMatrixAt(i, m)); bulbs.frustumCulled = false; scene.add(bulbs);
     // the clock tells the real time
     const d = new Date(), h = (d.getHours() % 12 + d.getMinutes() / 60) / 12, n = d.getMinutes() / 60;
     for (const [len, turn] of [[.32, h], [.5, n]]) { const g = new T.Group(); g.position.set(0, 5.35, .62); g.rotation.z = -turn * Math.PI * 2; clock.add(g); plain(new T.PlaneGeometry(.07, len), '#2a1a12', 0, len / 2, 0, g); }
@@ -165,11 +169,6 @@ const Scene = (() => {
     put(M.logs, -9.9, B - .8, Math.PI); framed(paintBlocks(), 2.5, 2.5, -9.9, 6.3, B, Math.PI); put(M.plant, 14.6, 18.6, .6, 0, 1.1);
     // the wheel of lamps, high over the table
     const w = put(M.wheel, 0, .2, .2, 10.4); w.castShadow = false; for (let i = 0; i < 8; i++) lay(new T.CylinderGeometry(.13, .2, .5, 7), '#ffe2a3', w, Math.sin(i * Math.PI / 4) * 2.66, .55, Math.cos(i * Math.PI / 4) * 2.66);
-    // more little lights, hung along the other three walls
-    const N = 32, bulbs = new T.InstancedMesh(new T.SphereGeometry(.12, 8, 6), bulbMat, N * 3), wire = [[], [], []], dip = t => 9.7 - .8 * Math.sin((t * 5 % 1) * Math.PI), spot = (k, t) => k === 0 ? [-16.2, -8 + t * 28] : k === 1 ? [16.2, -8 + t * 28] : [-16 + t * 32, 20.3];
-    for (let k = 0; k < 3; k++) { for (let i = 0; i < N; i++) { const t = (i + .5) / N, [x, z] = spot(k, t); bulbs.setMatrixAt(k * N + i, new T.Matrix4().makeTranslation(x, GROUND + dip(t) - .15, z)); }
-      for (let i = 0; i < 90; i++) { const t = (i + .5) / 90, len = k < 2 ? 28 / 90 : 32 / 90, [x, z] = spot(k, t), a = Math.atan2(dip(t + .004) - dip(t - .004), .008 * len * 90); wire[k].push(['box', '#2a1c14', x, dip(t), z, k < 2 ? .04 : len + .04, .04, k < 2 ? len + .04 : .04, k < 2 ? -a : 0, 0, k < 2 ? 0 : a]); } }
-    put(wire.flat(), 0, 0).castShadow = false; bulbs.frustumCulled = false; scene.add(bulbs);
   }
   // Everything that changes with the season. Called again when you pick another one.
   function dress(name) {

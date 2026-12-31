@@ -145,7 +145,7 @@
     html($('street'), marks.map((m, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}>${m}</li>`).join(''));
     // Biscuit says hello at the start of every lesson.
     const says = !step || S.step ? '' : step.hello ? '<img class="biscuit big" src="img/dealer.webp" width="192" height="192" alt="">' : `<p class="hello"><img class="biscuit" src="img/dealer.webp" width="192" height="192" alt=""><span>${L.hello}</span></p>`;
-    if (step) h = `${says}<div><h2>${step.title}</h2><p>${step.text}</p>${step.checks ? `${asks(G)}<p>${step.then}</p>` : ''}</div>`;
+    if (step) h = `${says}<div><h2>${step.title}</h2><p>${step.text}</p>${step.checks ? `${asks({ players: G.players, board: [] })}<p>${step.then}</p>` : ''}</div>`;
     else if (busy) h = G.street || G.done ? `<div><h2>${G.done ? 'Here come the last cards' : G.street === 1 ? 'Here comes the flop' : 'One more card'}</h2><p>${G.done ? 'Now we see who wins.' : G.street === 1 ? 'Three cards that everybody shares.' : 'Everybody shares this one too.'}</p></div>` : '<div><h2>Biscuit is dealing</h2><p>Everybody gets two cards. Only you can see yours.</p></div>';
     else if (wrap && S.after === 1) h = `<h2>New words</h2><dl class="words">${L.words.map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('')}</dl>`;
     else if (wrap && S.after === 2) {
@@ -160,6 +160,7 @@
     } else if (A) {
       const note = L && L.notes[G.street];
       h = `<h2>${S.level === 'off' ? 'Your turn. What do you do?' : `You have ${A.short}`}</h2>`;
+      let more = '';
       if (S.level === 'off') h += '<p>You choose first. Then I will tell you what I think.</p>';
       else { // the move and one reason; the numbers wait behind a button, except when they are the help you asked for or what the lesson is about
         // Are your cards good? Shown by itself for your first real hands and on the flop of every lesson, and otherwise with the numbers.
@@ -169,8 +170,10 @@
         if (early) h += three;
         if (S.level === 'hint') h += facts;
         else if (L && L.bars) h += bars(A);
-        else h += `${S.why ? facts : ''}<button type="button" class="soft" data-do="why" aria-expanded="${S.why}">${S.why ? 'Hide the numbers' : 'Show me why'}</button>`;
+        else h += `${S.why ? facts : ''}`, more = `<button type="button" class="soft" data-do="why" aria-expanded="${S.why}">${S.why ? 'Hide the numbers' : 'Show me why'}</button>`;
       }
+      if (L) more += '<button type="button" class="soft" data-do="reread">Read again</button>';
+      if (more) h += `<div class="more">${more}</div>`;
       if (S.level === 'hint' && !S.show) h += '<button type="button" class="soft" data-do="show">Tell me the move</button>';
     } else {
       const p = G.players[G.toAct];
@@ -187,12 +190,13 @@
   function drawActions(step) {
     const G = S.G, A = S.advice, L = lesson(), lessonAfter = following(); let h;
     const key = document.activeElement?.dataset?.do;
-    if (step) h = `<div class="big"><button type="button" class="pick" data-do="step">${S.step < L.steps.length - 1 ? 'Next' : 'Play the hand'}</button>${S.lesson === 0 && S.step === 0 ? '<button type="button" data-do="free">I know the basics</button>' : ''}</div>`;
+    const back = '<button type="button" data-do="back">Back</button>';
+    if (step) h = `<div class="big">${S.step ? back : ''}<button type="button" class="pick" data-do="step">${S.step < L.steps.length - 1 ? 'Next' : S.log.length || S.advice ? 'Back to the hand' : 'Play the hand'}</button>${S.lesson === 0 && S.step === 0 ? '<button type="button" data-do="free">I know the basics</button>' : ''}</div>`;
     else if (dealing) h = '<p class="wait">The cards are on their way.</p>';
-    else if (G.done && L && S.after < 2) h = `<div class="big"><button type="button" class="pick" data-do="after">${S.after ? 'Quick check' : 'New words'}</button></div>`;
-    else if (G.done && L && !S.tried.length) h = '<p class="wait">Tap the answer you like.<button type="button" data-do="deal">Skip</button></p>';
+    else if (G.done && L && S.after < 2) h = `<div class="big">${S.after ? back : ''}<button type="button" class="pick" data-do="after">${S.after ? 'Quick check' : 'New words'}</button></div>`;
+    else if (G.done && L && !S.tried.length) h = '<p class="wait"><button type="button" class="plain" data-do="back">Back</button>Tap the answer you like.<button type="button" data-do="deal">Skip</button></p>';
     else if (growing()) h = '<div class="big"><button type="button" class="pick" data-do="grow">Play with five</button><button type="button" data-do="stay">Stay with three</button></div>';
-    else if (G.done) h = `<div class="big"><button type="button" class="pick" data-do="deal">${!L ? 'Deal the next hand' : lessonAfter < Lessons.length ? 'Next lesson' : 'Play for real'}</button></div>`;
+    else if (G.done) h = `<div class="big">${L ? back : ''}<button type="button" class="pick" data-do="deal">${!L ? 'Deal the next hand' : lessonAfter < Lessons.length ? 'Next lesson' : 'Play for real'}</button></div>`;
     else if (!A) h = `<p class="wait">${G.players[0].folded ? 'The others are finishing the hand.<button type="button" data-do="skip">Skip to the end</button>' : 'Your turn is coming up.'}</p>`;
     else {
       const l = E.legal(G), pot = E.pot(G) + l.toCall, tip = S.level === 'full' || S.show ? A.move : '';
@@ -204,7 +208,7 @@
         `<div class="big">${l.canCheck ? '' : `<button type="button" data-do="fold" class="${tip === 'fold' ? 'pick' : ''}">Fold${means('Give up')}</button>`}<button type="button" data-do="call" class="${tip === 'call' || tip === 'check' ? 'pick' : ''}">${l.canCheck ? `Check${means('Stay for free')}` : `Call ${num(l.toCall)}${means('Pay to stay')}`}</button>${l.canRaise ? `<span class="split"><button type="button" data-do="raise" id="raiseBtn" class="${tip === 'raise' ? 'pick' : ''}"><span>${raiseText(l)}</span>${means(l.isBet ? 'Ask for chips' : 'Ask for more')}</button>${sizes.length > 1 ? `<button type="button" data-do="size" class="${tip === 'raise' ? 'pick' : ''}" aria-expanded="${sizing}" aria-label="Change how much"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg><span>Change</span></button>` : ''}</span>` : ''}</div>`;
     }
     html($('actions'), h);
-    if (key && document.activeElement === document.body) (key === 'size' && $('actions').querySelector('[data-do=size]') || $('actions').querySelector('.pick') || $('actions').querySelector('.big button'))?.focus({ preventScroll: true });
+    if (key && document.activeElement === document.body) ((key === 'size' || key === 'back') && $('actions').querySelector(`[data-do=${key}]`) || $('actions').querySelector('.pick') || $('actions').querySelector('.big button'))?.focus({ preventScroll: true });
   }
   // ---------- the lessons menu ----------
   // The button at the top opens it. On a wide screen it then stays beside the table until you close it; elsewhere it opens on top.
@@ -263,6 +267,8 @@
   const DO = {
     step() { S.step++; go(); },
     after() { S.after++; save(); draw(); },
+    back() { if (teaching()) S.step = Math.max(0, S.step - 1); else if (lesson() && S.G.done) S.after = Math.max(0, S.after - 1); go(); },
+    reread() { S.step = lesson().steps.length - 1; go(); }, // the hand waits while you read
     free() { S.lesson = Lessons.length; newHand(); },
     deal() { if (lesson()) S.lesson = following(); newHand(); },
     grow() { S.asked = true; S.team = ORDER; drawTeam(); home.draw(); newHand(); },
@@ -290,6 +296,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || here !== 'play' || document.querySelector('dialog:modal')) return;
     const k = e.key.toLowerCase();
     if (k === 'f') choose('fold'); else if (k === 'c') choose('call'); else if (k === 'r') choose('raise');
+    else if (k === 'b') document.querySelector('#actions [data-do=back]')?.click();
     else if (k === 'n') document.querySelector('#actions .pick[data-do=step],#actions .pick[data-do=after],#actions .pick[data-do=deal],#actions .pick[data-do=grow]')?.click();
   });
   // The lodge follows the real season unless you pick one.

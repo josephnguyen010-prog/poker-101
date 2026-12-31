@@ -84,7 +84,7 @@ body:not(.flat) #pot.over{visibility:hidden}
 .checks li{display:flex;align-items:center;gap:8px;padding:7px 0}.checks li+li{border-top:1px solid var(--rule)}
 .checks span{flex:1}.checks b{max-width:45%;text-align:right;color:var(--soft)}.checks .yes b{color:var(--good)}
 .checks svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--soft);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.checks .yes svg{stroke:var(--good)}
-.jump{display:flex;flex-wrap:wrap;gap:8px}.jump+h3{margin-top:16px}#handsDlg h3{scroll-margin-top:76px}
+.jump,.more{display:flex;flex-wrap:wrap;gap:8px}.jump+h3{margin-top:16px}#handsDlg h3{scroll-margin-top:76px}
 .biscuit{width:44px;height:44px;border-radius:50%;flex:none}.biscuit.big{width:84px;height:84px}
 .hello{display:flex;align-items:center;gap:11px;font-weight:700;line-height:1.35;padding-bottom:14px;border-bottom:2px solid var(--rule)}
 #rules{margin:0;padding-left:24px;display:grid;gap:7px}#rules li::marker{font-family:var(--head);font-weight:600}
@@ -133,7 +133,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:6px solid var(--blue);box-shadow:0 2px 4px #2b344040}
 .wait{align-self:center;background:var(--paper);border-radius:var(--r-md);padding:6px 6px 6px 18px;font-weight:700;box-shadow:var(--lift);min-height:56px;display:flex;align-items:center;gap:14px;padding-right:18px}
 .wait:has(button){padding-right:6px}
-.wait button{background:var(--sun);font-weight:800;padding:0 16px}
+.wait button{background:var(--sun);font-weight:800;padding:0 16px}.wait .plain{background:var(--wash)}.wait:has(.plain){padding-left:6px}
 
 /* Lessons: the menu opens over the table, or beside it where there is room */
 .docked{--side:308px}
@@ -210,7 +210,7 @@ dt{font-family:var(--head);font-weight:600;max-width:150px}dd{margin:0}
   :is(#lessonList,#real) button:not([aria-current]):hover{background:var(--wash)}
   #topbar button:hover,.size button:not(.on):hover,.soft:hover,.quiz button:not([aria-disabled]):hover,.row button:not(.danger):hover,.top button:hover{background:#e7e1da}
   .big button:not(.pick):hover{background:#f7f4f0}
-  .big .pick:hover,.wait button:hover{background:#f6c768}
+  .big .pick:hover,.wait button:hover{background:#f6c768}.wait .plain:hover{background:#e7e1da}
   #who label:not(:has(:checked)):hover{background:#e7e1da}
   .seg label:hover input:not(:checked)+span{background:#e6e0d9}
 }
