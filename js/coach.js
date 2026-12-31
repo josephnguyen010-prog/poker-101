@@ -37,7 +37,7 @@ const Coach = (() => {
         out.detail = place === 0 ? `You matched the biggest card on the table. That is called top pair. If someone else has the same pair, your other card, the ${E.ONE[k]}, helps break the tie. (It is called a kicker.)` : `You have a pair, but ${place === 1 ? 'one card' : place === 2 ? 'two cards' : 'some cards'} on the table ${place === 1 ? 'is' : 'are'} bigger. Someone could have a bigger pair.`;
       }
     } else if (s === boardScore || (c === boardCat && c !== 2 && c !== 3 && board.length === 5 && E.score(board) === s)) out.detail = 'All of this is on the table, so everybody has it too.';
-    else if (c === 2) out.detail = boardCat >= 1 ? 'One of those pairs is on the table, so everybody has it. Your hand is weaker than it sounds.' : 'Both of your cards found a friend. Two pairs beat one pair.';
+    else if (c === 2) out.detail = boardCat >= 1 ? 'One of those pairs is on the table, so everybody has it. Your hand is weaker than it sounds.' : 'Both of your cards have a match. Two pairs beat one pair.';
     else if (c === 3) out.detail = hi === lo ? 'Three the same! That is very strong, and nobody can see it coming.' : boardCat === 3 ? 'All three are on the table, so everybody has them.' : 'Three the same! Two are on the table and one is yours. That is strong.';
     else if (c >= 4) out.detail = c >= 6 ? 'Wow. Almost nothing beats this.' : 'This is a very strong hand.';
 

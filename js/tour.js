@@ -2,7 +2,7 @@
 const Tour = (() => {
   const $ = id => document.getElementById(id), box = $('tour'), hole = $('tourHole'), card = $('tourCard');
   const STEPS = [
-    { title: 'Hi! I am Biscuit.', text: 'I hand out the cards, and I wear the bow tie. Both are very important jobs. Come on, I will show you around!', next: 'Show me', skip: 'Skip' },
+    { title: 'Hi! I am Biscuit.', text: 'I am the dealer here. Let me show you around. It is quick.', next: 'Show me', skip: 'Skip' },
     { at: '#playCard .two-up', title: 'Play a hand here', text: 'Press the yellow button to sit down with the animals. The white one changes who you play. The chips are only pretend.', fresh: 'Never played? Press the yellow button, and I will teach you from the start. The white one takes you straight to a game. The chips are only pretend.' },
     { at: '#trail', small: '#trail header', title: 'Learn here', text: 'There are eight short lessons. The gold chip is your next one. It turns green when you finish it.' },
     { at: '#puzCard', small: '#puzCard button', title: 'A new puzzle every day', text: 'You see one hand and pick a move. Then I tell you which move is best, and why.' },

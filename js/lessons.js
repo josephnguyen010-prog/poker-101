@@ -8,8 +8,8 @@ const Lessons = [
     hands: ['Ah Kc', '9c 4d', 'Jc 6s', '9d 8d'], board: 'Kd 8s 3h 5c 2s',
     bots: { owl: 'ffff', fox: 'ffff', bear: 'cccc' },
     steps: [
-      { hello: true, title: 'Welcome! I am Biscuit.', text: 'I deal the cards. I am not allowed to play, because my tail wags when I get a good hand, and then everybody knows. So I teach! Never played before? Perfect. We will play one hand together, nice and slow, and I explain every new word. Do not worry about mistakes. I once ate the ace of spades, and I still work here.' },
-      { at: 'pot', title: 'What are we trying to do?', text: 'Win the chips in the middle. That pile is called the pot. You can win it in two ways: have the best cards at the end, or be the only one who did not give up. The chips are only pretend.' },
+      { hello: true, title: 'Welcome! I am Biscuit.', text: 'I deal the cards. I used to play too, but my tail kept giving me away. We will play one hand together, nice and slow, and I will explain every new word. Do not worry about mistakes. The chips are only pretend.' },
+      { at: 'pot', title: 'What are we trying to do?', text: 'Win the chips in the middle. That pile is called the pot. You can win it in two ways: have the best cards at the end, or be the only one who did not give up.' },
       { at: 'hero', title: 'These two cards are yours', text: 'Only you can see them. Owl, Fox and Bear have two secret cards each, too.' },
       { at: 'board', title: 'These cards are for everyone', text: 'Everybody shares the five cards that go here. First come three, called the flop. Then one more, called the turn. Then the last one, called the river. You mix them with your two cards and use the best five.' },
       { at: 'pot', title: 'Why are there chips already?', text: 'Two players must pay a little before the cards come, so there is something to win. Those are called blinds. This time Owl paid 5 and Fox paid 10. Everybody gets a turn at this, so some hands it will be you.' },
@@ -18,7 +18,7 @@ const Lessons = [
     ],
     notes: [
       'Now it is your turn. Every button says what it does. I tell you what I would do, but you choose.',
-      'Three shared cards came out: the flop. Your king found a friend! It is the biggest pair here, so it is called top pair. Now ask new questions:',
+      'Three shared cards came out: the flop. Your king has a match! It is the biggest pair here, so it is called top pair. Now ask new questions:',
       'One more shared card. This is called the turn. Now everyone can bet again. If no ace or king had come, you would still have nothing, and you could fold to a big bet.',
       'The last shared card. This is called the river. After this, everyone still playing shows their cards, and the best five win.'
     ],
@@ -32,7 +32,7 @@ const Lessons = [
     ] }
   },
   {
-    title: 'What beats what', hello: 'You came back! Now, which cards win? I know this list by heart. I chewed on it as a puppy.', about: 'Pairs, straights and flushes', button: 0,
+    title: 'What beats what', hello: 'Good to see you again. Now you know how a hand goes. Next: which cards win?', about: 'Pairs, straights and flushes', button: 0,
     hands: ['9h 9s', 'Ac 3c', '7d 5s', 'Kh Qd'], board: '9d Kc 4c 4s 2h',
     bots: { owl: 'ffff', fox: 'ffff', bear: 'cccc' },
     steps: [
@@ -56,7 +56,7 @@ const Lessons = [
     ] }
   },
   {
-    title: 'Saying no is good', hello: '“No” is a hard word for a dog. In poker, it is the best one. Let me show you.', about: 'When to fold', button: 1,
+    title: 'Saying no is good', hello: 'Good players say no a lot. Let me show you when.', about: 'When to fold', button: 1,
     hands: ['7c 2d', 'Qs Jd', 'Td 9c', 'Ah 5s'], board: 'Ks Jh 4c 8d 3h',
     bots: { owl: 'cccc', fox: 'cccc', bear: 'cccc' },
     steps: [
@@ -74,7 +74,7 @@ const Lessons = [
     ] }
   },
   {
-    title: 'Going last is best', hello: 'See that round D? I am not allowed to fetch it. But I can tell you why everybody wants it.', about: 'Why the round D matters', button: 0,
+    title: 'Going last is best', hello: 'See that round D? Everybody likes to have it. Let me show you why.', about: 'Why the round D matters', button: 0,
     hands: ['Kd Tc', 'Qc 3h', '9c 8c', 'Js 4h'], board: 'Th 7s 2c 4d 3s',
     bots: { owl: 'ffff', fox: 'cccc', bear: 'ffff' },
     steps: [
@@ -97,7 +97,7 @@ const Lessons = [
     ] }
   },
   {
-    title: 'Good cards? Ask for chips', hello: 'Good cards are like a good bone. Do not bury them! Let us win some chips.', about: 'How much to bet', button: 2,
+    title: 'Good cards? Ask for chips', hello: 'This time you get good cards. Let us win some chips with them.', about: 'How much to bet', button: 2,
     hands: ['As Qd', 'Jh 4s', 'Tc 3d', '7c 6c'], board: 'Qc 7h 3s Js 2d',
     bots: { owl: 'ffff', fox: 'ffff', bear: 'cccc' },
     steps: [
@@ -106,7 +106,7 @@ const Lessons = [
     ],
     notes: [
       'An ace and a queen are both big cards. Raise now, so the others pay to play with you. Before the flop, 30 or 40 is a normal raise, and 100 is a lot.',
-      'Your queen has a friend, and no card on the table is bigger. That is called top pair. Bear loves to call, so bet!',
+      'Your queen has a match, and no card on the table is bigger. That is called top pair. Bear loves to call, so bet!',
       'Bear is still here, and pays with all kinds of hands. Keep asking. I bet a bit more than half now. Two spades are on the table, so a flush could be coming, and that should cost more.',
       'Last chance to earn chips. Would Bear pay with a worse hand? Yes. So bet once more.'
     ],
@@ -120,7 +120,7 @@ const Lessons = [
     ] }
   },
   {
-    bars: true, title: 'Is it a good deal?', hello: 'Time for a little counting. I will do it for you. I have four paws to count on.', about: 'When to pay for one more card', button: 0,
+    bars: true, title: 'Is it a good deal?', hello: 'There is a little counting in this one. I will do it for you.', about: 'When to pay for one more card', button: 0,
     hands: ['Jh Th', '8c 3d', 'As 8s', '9s 4c'], board: 'Ah 6h 2c 9c 4h',
     bots: { owl: 'ffff', fox: ['c', 'b50', 'b33', 'c'], bear: 'ffff' },
     steps: [
@@ -143,7 +143,7 @@ const Lessons = [
     ] }
   },
   {
-    bars: true, title: 'Who is fibbing?', hello: 'Somebody at this table tells fibs. I can smell it. Here is a hint: big fluffy tail.', about: 'Bluffs, and who makes them', button: 1,
+    bars: true, title: 'Who is fibbing?', hello: 'Somebody at this table likes to pretend. Let us find out who.', about: 'Bluffs, and who makes them', button: 1,
     hands: ['Ac Td', 'Js 5d', '8h 7h', '9c 4h'], board: 'Qs Tc 4d 2c 3d',
     bots: { owl: 'ffff', fox: ['c', 'b50', 'b50', 'b50'], bear: 'ffff' },
     steps: [
@@ -166,7 +166,7 @@ const Lessons = [
     ] }
   },
   {
-    title: 'Good hands can go bad', hello: 'Last lesson, and the hardest one. Sometimes you must drop the stick, even a really nice stick.', about: 'When to let go', button: 3,
+    title: 'Good hands can go bad', hello: 'This is the last lesson, and the hardest one: letting go of a hand you like.', about: 'When to let go', button: 3,
     hands: ['Qs Qd', 'Ad Jd', '9h 5c', 'Th 3s'], board: 'Ac Kd 8s 5h 2c',
     bots: { owl: ['c', 'b100', 'b75', 'b75'], fox: 'ffff', bear: 'ffff' },
     steps: [
