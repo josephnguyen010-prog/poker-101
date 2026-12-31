@@ -14,6 +14,7 @@ const Home = ({ S, save, num, menuCount, order }) => {
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   // The lesson in progress, or the first one not finished yet.
   const next = () => S.lesson < all && !S.done[S.lesson] ? S.lesson : Lessons.findIndex((_, i) => !S.done[i]);
+  const part = i => Lessons.parts.find(p => i < p[2]);
   const running = () => S.G && !S.G.done && (S.log.length || S.step || S.G.street || S.lesson >= all);
 
   // ---------- puzzles ----------
@@ -80,7 +81,7 @@ const Home = ({ S, save, num, menuCount, order }) => {
   function drawLearn() {
     const n = menuCount(), at = next();
     html($('learnTop'), `<div><b>${n} of ${all} done</b>${bar(n / all * 100, 'Lessons done')}</div>${at >= 0 ? `<button type="button" class="gold" data-lesson="${at}">${n || running() ? 'Keep going' : 'Start lesson 1'}</button>` : '<button type="button" class="gold" data-real>Play for real</button>'}`);
-    html($('learnList'), Lessons.map((l, i) => { const d = S.done[i], now = i === at; return `<li class="${now ? 'now' : ''}${d ? ' ticked' : ''}"><button type="button" data-lesson="${i}"${now ? ' aria-current="step"' : ''}>${medal(d, now, i)}<span><b>${l.title}</b><small>${d ? l.rule : l.about}</small></span>${GO}</button></li>`; }).join(''));
+    html($('learnList'), Lessons.map((l, i) => { const d = S.done[i], now = i === at, p = part(i); return `${i === p[1] ? `<li class="part"><h2>${p[0]}</h2></li>` : ''}<li class="${now ? 'now' : ''}${d ? ' ticked' : ''}"><button type="button" data-lesson="${i}"${now ? ' aria-current="step"' : ''}>${medal(d, now, i)}<span><b>${l.title}</b><small>${d ? l.rule : l.about}</small></span>${GO}</button></li>`; }).join(''));
   }
 
   // ---------- home ----------
@@ -89,9 +90,10 @@ const Home = ({ S, save, num, menuCount, order }) => {
     html($('playCard'), `<div><h1 id="hello">${hour < 5 || hour >= 18 ? 'Good evening!' : hour < 12 ? 'Good morning!' : 'Good afternoon!'}</h1><p>${first ? 'Never played poker? I will teach you from the very start, one small step at a time.' : `${names(team)} ${team.length > 1 ? 'are' : 'is'} at the table. You have ${num(mid ? S.G.players[0].stack : mine < 200 ? 1000 : mine)} chips.`}</p>
       <div class="two-up">${first ? '<button type="button" class="gold" data-lesson="0">Teach me to play</button><button type="button" class="light" data-real>I can play</button>' : `<button type="button" class="gold" data-real>${mid ? 'Keep playing' : 'Deal me in'}</button><button type="button" class="light" data-page="seats">Set up table</button>`}</div><button type="button" id="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.400 9.500a2.700 2.700 0 1 1 3.900 2.400c-.8.4-1.300 1-1.300 1.900M12 16.800v.1"/></svg>New here? Show me around</button></div><img src="img/table-${Seasons.pick(S.season)}.webp" width="1400" height="600" alt="The card table: Owl, Fox and Bear hold their cards while Biscuit the dealer, a beagle in a bow tie, waits by the fire.">`);
     // The dealer teaches. Every lesson is a chip on the way.
-    const say = !n && !running() ? 'I am the dealer. Is this your first time? I will show you how to play.' : at < 0 ? 'You know all my lessons. Well done!' : `${n} of ${all} done. Next is “${Lessons[at].title}”`;
+    const now = part(at < 0 ? all - 1 : at), did = Lessons.slice(now[1], now[2]).filter((_, i) => S.done[now[1] + i]).length; // the home page shows one group at a time
+    const say = !n && !running() ? 'I am the dealer. Is this your first time? I will show you how to play.' : at < 0 ? 'You know all my lessons. Well done!' : `${now[0]}: ${did} of ${now[2] - now[1]} done. Next is “${Lessons[at].title}”`;
     html($('trail'), `<header><img src="img/dealer.webp" width="192" height="192" alt=""><div><h2>Lessons with Biscuit</h2><p>${say}</p></div>${at < 0 ? '<button type="button" class="wide" data-page="learn">See the lessons</button>' : `<button type="button" class="gold" data-lesson="${at}">${at === S.lesson && running() ? 'Keep going' : `Start lesson ${at + 1}`}</button>`}</header>
-      <ol>${Lessons.map((l, i) => { const d = S.done[i], now = i === at; return `<li class="${d ? 'ticked' : now ? 'now' : ''}"><button type="button" data-lesson="${i}" aria-label="Lesson ${i + 1}, ${l.title}${d ? ', done' : ''}"${now ? ' aria-current="step"' : ''}>${medal(d, now, i)}<span>${l.title}</span></button></li>`; }).join('')}</ol>`);
+      <ol class="${now[2] - now[1] > 5 ? '' : 'few'}">${Lessons.map((l, i) => { if (part(i) !== now) return ''; const d = S.done[i], now_ = i === at; return `<li class="${d ? 'ticked' : now_ ? 'now' : ''}"><button type="button" data-lesson="${i}" aria-label="Lesson ${i + 1}, ${l.title}${d ? ', done' : ''}"${now_ ? ' aria-current="step"' : ''}>${medal(d, now_, i)}<span>${l.title}</span></button></li>`; }).join('')}</ol>`);
     html($('puzCard'), `<button type="button" class="felt" data-page="puzzles" aria-label="Open the puzzle"><span class="cards">${G.players[0].cards.map(c => Art.card(c)).join('')}</span></button><div><h2>Puzzle of the day</h2>
       <p>${solved ? `${solved === 'miss' ? 'You tried it.' : 'You solved it!'} A new one comes tomorrow.` : `You against ${names(G.players.filter((p, i) => i && !p.folded).map(p => p.name))}. The pot is ${num(A.pot)}. What would you do?`}</p><button type="button" class="wide" data-page="puzzles"${solved ? ' data-more' : ''}>${solved ? 'Try an extra one' : 'Solve it'}</button></div>`);
     const r = S.right, L = LEVELS.findLastIndex(l => r >= l[1]), [name, from, col, on] = LEVELS[L], up = LEVELS[L + 1];

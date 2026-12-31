@@ -50,7 +50,8 @@ for (const n of [2, 4, 6]) test(`${n} players: following the coach beats random 
   assert(coach[0] > caller[0]); assert(coach[0] > -2 * coach[1]);
 });
 test('taught hands go as written when you follow the coach', () => {
-  const four = ['raise', 'raise', 'raise', 'raise'], want = [four, four, ['fold'], four, four, ['raise', 'call', 'call', 'raise'], ['raise', 'call', 'call', 'call'], null], bad = {};
+  const four = ['raise', 'raise', 'raise', 'raise'], want = [four, four, ['fold'], four, four, ['raise', 'call', 'call', 'raise'], ['raise', 'call', 'call', 'call'], null, ['raise'], ['raise', 'call', 'call', 'check'], ['raise', 'call', 'raise', 'raise'], ['call', 'raise', 'raise', 'raise'], ['raise', 'raise', 'raise']], bad = {};
+  assert.equal(want.length, L.length);
   for (let r = 0; r < 60; r++) L.forEach((l, i) => {
     const G = E.newHand({ players: IDS.slice(0, 4).map(id => ({ id, name: id, stack: 1000 })), button: l.button, rig: { hands: l.hands.map(E.cards), board: E.cards(l.board) } });
     const moves = [];
@@ -82,6 +83,38 @@ test('the questions after the flop, and a reason whenever the coach says somethi
       const odds = v === 'play' ? a.move === 'fold' || !pre && a.move === 'check' : v === 'no' ? a.move === 'raise' || a.move === 'call' : pre ? a.move === 'fold' : a.move === 'raise';
       assert.equal(!!t, odds, v + ' ' + a.move + ' ' + t); return { type: a.move === 'fold' && h % 2 && !E.legal(G).canCheck ? 'call' : a.move, to: a.to };
     });
+  }
+});
+test('the practice questions in the lessons are true, and the coach agrees with them', () => {
+  const asks = L.flatMap(l => l.steps.filter(s => s.ask).map(s => ({ ...s.ask, l: l.title }))); assert.equal(asks.length, 10);
+  for (const q of asks) { assert(q.answers.length > 1 && q.answers[q.right] && q.answers.every(a => a.length === 2 && a.every(Boolean)), q.l); const all = E.cards([q.cards, q.board].filter(Boolean).join(' ')); assert.equal(new Set(all).size, all.length); }
+  assert.deepEqual(L.parts.flatMap(p => p.slice(1)), [0, 8, 8, L.length]);
+  const four = button => ({ players: IDS.slice(0, 4).map(id => ({ id, name: B.STYLE[id]?.name || 'You', stack: 1000 })), button }), rest = used => [...Array(52).keys()].filter(c => !used.includes(c));
+  const first = (hole, button, before) => { const r = rest(hole), G = E.newHand({ ...four(button), rig: { hands: [hole, r.splice(0, 2), r.splice(0, 2), r.splice(0, 2)], board: r.splice(0, 5) } }); while (G.toAct) before(G); return C.advise(G); };
+  // The list of starting hands, checked with all 1,326 of them: first to choose, then with the round D.
+  const fold = G => E.act(G, 'fold'); let folds = 0, n = 0;
+  for (let a = 1; a < 52; a++) for (let b = 0; b < a; b++) {
+    const hi = a >> 2, lo = b >> 2, suit = (a & 3) === (b & 3), any = hi === lo || lo >= 8 || suit && (hi === 12 || hi - lo === 1 && lo >= 2), late = any || hi === 12 || suit && hi === 11; n++;
+    if (any) assert.equal(first([a, b], 1, fold).move, 'raise', 'any seat ' + [a, b]); if (late) assert.equal(first([a, b], 0, fold).move, 'raise', 'late ' + [a, b]); if (!late) folds++;
+  }
+  assert(folds / n > .5);
+  const at = (s, seat, who) => first(E.cards(s), seat, G => G.toAct === who && !G.raises ? E.act(G, 'raise', 30) : E.act(G, 'fold')).move;
+  assert.equal(first(E.cards('Ac 6d'), 1, fold).move, 'fold'); assert.equal(first(E.cards('Ac 6d'), 0, fold).move, 'raise');
+  for (const s of ['Ks Td', 'Ac 9d']) assert.equal(at(s, 2, 1) === 'fold' || G_blind(s), true, s);
+  function G_blind(s) { const x = E.pct(...E.cards(s)); return x > .15 * Math.max(.6, B.STYLE.owl.open / .25); } // outside the blinds
+  for (const s of ['Qh Qc', 'As Ad', 'Kh Kd', 'Ac Kd']) assert.equal(at(s, 2, 2), 'raise', s);
+  // Outs, and the quick sum: never more than 3 in 100 away from the real chance for 8 and 9 outs.
+  assert.equal(C.read(E.cards('Qs Jh'), E.cards('Td 9c 3s')).outs, 8); assert.equal(C.read(E.cards('Jc Td'), E.cards('9d 8h 2s')).outs, 8); assert.equal(C.read(E.cards('9h 8h'), E.cards('Kh 4h 2s')).outs, 9);
+  for (const o of [8, 9]) { assert(Math.abs(100 * (1 - (47 - o) * (46 - o) / 47 / 46) - o * 4) < 3); assert(Math.abs(100 * o / 46 - o * 2) < 3); }
+  // The best hand anyone could have.
+  const nuts = (s, mine = '') => { const b = E.cards(s), r = rest([...b, ...E.cards(mine)]); // nobody else can hold your cards
+    let m = 0; for (const x of r) for (const y of r) if (x < y) m = Math.max(m, E.score([x, y, ...b])); return m; };
+  assert.equal(E.cat(nuts('Qh 8h 5h Jd 2c')), 5); assert.equal(E.cat(nuts('Ks 7d 2s')), 3);
+  for (const b of ['Ks 7d 2s 8s', 'Ks 7d 2s 8s Jh']) assert(E.score(E.cards('As 9s ' + b)) > nuts(b, 'As 9s'));
+  // A bluff with a backup plan: against Owl and Tortoise, never against Bear.
+  for (const [who, move] of [['owl', 'raise'], ['tortoise', 'raise'], ['bear', 'check']]) {
+    const G = E.newHand({ players: ['you', who, 'fox'].map(id => ({ id, name: id, stack: 1000 })), button: 0, rig: { hands: ['Ts 9s', 'Kh 8d', 'Qd 2c'].map(E.cards), board: E.cards('Ks 6s 3d 4h 5c') } });
+    E.act(G, 'raise', 30); E.act(G, 'call'); E.act(G, 'fold'); E.deal(G); E.act(G, 'check'); const a = C.advise(G); assert.equal(a.move, move, who); if (move === 'raise') { assert(a.semi && C.bridge(G, a).includes('backup plan')); assert.equal(C.grade(a, 'check').g, 'ok'); }
   }
 });
 test('every pair is worth a raise when nobody has bet yet', () => {

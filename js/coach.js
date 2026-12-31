@@ -94,6 +94,7 @@ const Coach = (() => {
       if (v !== 'no' || A.move === 'check') return '';
       return who ? `Not one yes, but ${G.bbSeat === 0 ? 'you already paid the big blind, so staying is cheap' : `${who.name} raises with many kinds of cards, so yours are just good enough`}.` : `Not one yes, but ${G.players.length === 2 ? 'there are only two of you' : A.behind < 2 ? 'almost nobody chooses after you' : 'few players choose after you'}, so okay cards are enough.`;
     }
+    if (A.semi && v !== 'play') return `This is a bluff with a backup plan. You are not winning yet, but ${A.semi} folds a lot, and ${A.outs} cards can still help you.`;
     if (v === 'play') return A.move === 'fold' ? `It is a good hand, but ${who ? who.name : 'someone'} is acting very strong, and the price is high. You are probably beaten.` : A.move === 'check' ? `It is a good hand, but ${n > 1 ? 'with this many players' : 'on this table'} somebody may well have a better one.` : '';
     if (v === 'maybe') return A.move === 'raise' ? `It is not the very best, but ${n === 1 ? 'only one player is against you, and' : ''} you are still ahead most of the time.`.replace('  ', ' ') : '';
     return A.move === 'raise' ? 'You have no pair of your own, but your cards are high, and the others probably have even less.' : A.move === 'call' ? `You have no pair of your own, but staying is cheap${who && ['fox', 'hare'].includes(who.id) ? `, and ${who.name} often bets with nothing` : ' next to what you can win'}.` : '';
@@ -168,7 +169,9 @@ const Coach = (() => {
     const thr = (k === 1 ? .6 : k === 2 ? .5 : .42) + (river ? .04 : 0);
     const big = k === 1 ? .76 : k === 2 ? .68 : .62;
     const strongDraw = !river && ['flush', 'open', 'both'].includes(r.draw);
-    Object.assign(A, { eq, need, thr, big, strongDraw, draw: r.draw });
+    // Played out about 800 times each: betting a strong draw instead of checking wins 1 to 1.5 big blinds more against Owl and Tortoise, who fold a lot. Against the others it was not clear.
+    const folds = k === 1 && B.STYLE[opp[0].id].loose <= 0;
+    Object.assign(A, { eq, need, thr, big, strongDraw, draw: r.draw, outs: r.outs });
     if (r.detail) A.facts.push(r.detail);
     if (r.drawText) A.facts.push(r.drawText);
     A.bars = [{ label: `How often you beat ${k === 1 ? opp[0].name : `all ${k} players`}`, v: pc(eq) }];
@@ -185,6 +188,7 @@ const Coach = (() => {
       A.to = clamp5(pot * (suited && !river ? .66 : .5));
       if (eq >= thr && L.canRaise && suited && !river) A.facts.push('Some shared cards have the same suit, so somebody may need just one more for a flush. That is why I bet a bit more than half the pot.');
       if (eq >= thr && L.canRaise) { A.move = 'raise'; A.why = river ? 'You are probably winning. Bet, so a weaker hand can pay you.' : 'You are probably winning. Bet now, so the others have to pay if they want to catch up.'; }
+      else if (strongDraw && folds && L.canRaise) { A.move = 'raise'; A.semi = opp[0].name; A.to = clamp5(pot * .5); A.why = `You do not have it yet, but ${A.semi} folds a lot, so a bet may win right now. If ${A.semi} pays, one good card can still save you.`; }
       else { A.move = 'check'; A.why = strongDraw ? 'You are not winning yet, but one good card can fix that. Check, and you may see the next card for free.' : eq < thr - .2 ? 'You are probably losing right now. Checking is free, so do not put in more chips.' : 'Your hand is so-so. If you bet, the weak hands leave and the strong hands stay. So just check.'; }
     }
     return A;
@@ -207,6 +211,7 @@ const Coach = (() => {
     const { eq, need, thr, big, strongDraw } = A;
     if (type === 'fold') return eq < need + .05 ? res('ok', 'That was close. Folding is fine.') : res('miss', `You win here about ${pc(eq)} times in 100, and you only needed ${Math.ceil(need * 100)}. It was a good deal.`);
     if (type === 'call') return A.move === 'raise' ? res('ok', 'Calling is fine. But you were winning by a lot, so you could have asked for more.') : eq > need - .05 ? res('ok', 'That was close. It cost just a tiny bit too much.') : res('miss', `You needed to win ${Math.ceil(need * 100)} times in 100, but you only win about ${pc(eq)}. It was a bad deal.`);
+    if (type === 'check' && A.semi) return res('ok', `That is safe, and you may see the next card for free. But ${A.semi} folds a lot, so a bet could win the pot right now.`);
     if (type === 'check') return eq < thr + .12 ? res('ok', 'That is safe. A bet would probably have won a few more chips.') : res('miss', 'You were winning by a lot. When you check, they stay for free. Make them pay.');
     if (A.toCall) return A.move === 'call' && (eq > big - .15 || strongDraw) ? res('ok', 'That was brave. Calling was enough, but this can work.') : res('miss', A.move === 'fold' ? 'You were probably losing. If someone pays your raise, they almost always have a better hand.' : 'Calling was better. When you raise, the weak hands leave and only the strong ones stay.');
     return strongDraw ? res('ok', 'A clever try. They might give up. If they stay, one good card can still save you.') : eq > thr - .12 ? res('ok', 'That was close. Your hand was almost good enough to bet.') : res('miss', 'That was a bluff (betting with a weak hand). It only works if everybody gives up.');

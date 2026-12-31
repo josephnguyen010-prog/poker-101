@@ -3,10 +3,11 @@
   const $ = id => document.getElementById(id), E = Engine;
   const KEY = 'poker-coach-1', START = 1000, LOW = 200;
   const ORDER = ['tortoise', 'owl', 'fox', 'bear', 'hare'], TRIO = ['owl', 'fox', 'bear'], WARM = 10; // after this many real hands with the three, the other two ask to join. The order is left to right around the table; the lessons always use the three
-  const fresh = () => ({ v: 2, lesson: 0, step: 0, done: {}, dock: false, why: false, level: 'full', team: TRIO, speed: 'slow', stacks: {}, button: 0, G: null, advice: null, verdict: null, log: [], show: false, scored: false, after: 0, tried: [], chose: 0, right: 0, hands: 0, net: 0, topped: '', last: '', puz: null, puzzles: 0, toured: false, season: 'auto', real: 0, asked: false });
+  const fresh = () => ({ v: 2, lesson: 0, step: 0, done: {}, dock: false, why: false, level: 'full', team: TRIO, speed: 'slow', stacks: {}, button: 0, G: null, advice: null, verdict: null, log: [], show: false, scored: false, after: 0, tried: [], chose: 0, right: 0, hands: 0, net: 0, topped: '', last: '', puz: null, puzzles: 0, toured: false, season: 'auto', real: 0, asked: false, tries: {}, total: Lessons.length });
   let S = fresh(), timer = 0, soon = 0, dealing = false, sizing = false, betTo = 0, drawn = { hand: null, board: 0 };
   let o0 = null; try { const o = o0 = JSON.parse(localStorage.getItem(KEY)); if (o && o.G) S = { ...S, ...o, v: 2 }; if (o && o.G && o.v !== 2) Object.assign(S, { lesson: 0, done: {}, G: null }); } catch {} // the lessons were rewritten: start them again, keep chips and score
   if (o0 && !o0.done && S.lesson < Lessons.length) for (let i = 0; i < S.lesson; i++) S.done[i] = {}; // older saves did not keep a list of finished lessons
+  if (o0 && o0.G && S.lesson >= (o0.total ?? 8)) S.lesson = Lessons.length; S.total = Lessons.length; // the number after the last lesson means playing for real, so it moves when lessons are added
   if (S.size) { S.team = S.size === 5 ? ORDER : S.size === 1 ? ['fox'] : TRIO; delete S.size; } // older saves only had a number
   delete S.menu; // the lessons used to stay open beside the table
   S.team = ORDER.filter(id => [].concat(S.team).includes(id)); if (!S.team.length) S.team = TRIO;
@@ -29,7 +30,7 @@
     });
     if (!L) S.button = (S.button + 1) % ids.length;
     S.G = E.newHand({ players, button: L ? L.button : S.button, rig: L ? { hands: L.hands.map(E.cards), board: E.cards(L.board) } : null });
-    Object.assign(S, { step: 0, advice: null, verdict: null, log: [], show: false, scored: false, after: 0, tried: [] }); // after: 0 the result, 1 the new words, 2 the question
+    Object.assign(S, { step: 0, advice: null, verdict: null, log: [], show: false, scored: false, after: 0, tried: [], tries: {} }); // after: 0 the result, 1 the new words, 2 the question
     drawn = { hand: null, board: 0 };
     go();
   }
@@ -41,6 +42,7 @@
   // After a lesson: the next one not done yet, or the real game when all are.
   const following = () => { const left = Lessons.map((_, i) => i).filter(i => !S.done[i]); return left.find(i => i > S.lesson) ?? left[0] ?? Lessons.length; };
   const teaching = () => lesson() && S.step < lesson().steps.length;
+  const part = i => Lessons.parts.find(p => i < p[2]), learned = () => { const [, a, b] = Lessons.parts[0]; for (let i = a; i < b; i++) if (!S.done[i]) return false; return true; }; // all the basics
 
   // Looks at the state and does the next thing. Safe to call again after a reload.
   function go() {
@@ -134,6 +136,11 @@
   const verdict = (v, when = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK[v.g]}"/></svg><div><b>${HEAD[v.g]}</b> You ${v.did}${when}.${v.g === 'good' && v.told ? '' : `<p>${v.text}</p>`}</div>`;
   const moveName = A => A.move === 'raise' ? (E.legal(S.G).isBet ? `Bet ${A.to}` : `Raise to ${A.to}`) : { fold: 'Fold', check: 'Check', call: `Call ${A.toCall}` }[A.move];
 
+  // A question: the answers, and why the last one you tapped is right or wrong. `key` says which question on the page it is.
+  const choices = ({ right, answers }, tried, key) => { const last = tried.at(-1), won = last === right; return `<div class="quiz">${answers.map(([a], i) => { const t = tried.includes(i); return `<button type="button" data-${key}="${i}" class="${t ? i === right ? 'good' : 'miss' : ''}"${t || won ? ' aria-disabled="true"' : ''}>${a}${t ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK[i === right ? 'good' : 'miss']}"/></svg>` : ''}</button>`; }).join('')}</div>${last === undefined ? '' : `<p class="why ${won ? 'good' : 'miss'}"><b>${won ? 'Yes!' : 'Not quite.'}</b> ${answers[last][1]}${won ? '' : answers.length > 2 ? ' Try another one.' : ''}</p>`}`; };
+  const example = q => `<div class="example">${[['Your cards', q.cards], ['Shared cards', q.board]].filter(r => r[1]).map(([n, c]) => `<div><small>${n}</small><span>${E.cards(c).map(x => Art.card(x)).join('')}</span></div>`).join('')}</div>`;
+  const tries = () => S.tries[S.step] || [];
+
   function drawCoach(step) {
     const G = S.G, L = lesson(), A = S.advice, box = $('advice'), before = box._h; let h;
     const v = S.verdict && (!G.done || dealing) && !step ? S.verdict : null;
@@ -145,16 +152,15 @@
     html($('street'), marks.map((m, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}>${m}</li>`).join(''));
     // Biscuit says hello at the start of every lesson.
     const says = !step || S.step ? '' : step.hello ? '<img class="biscuit big" src="img/dealer.webp" width="192" height="192" alt="">' : `<p class="hello"><img class="biscuit" src="img/dealer.webp" width="192" height="192" alt=""><span>${L.hello}</span></p>`;
-    if (step) h = `${says}<div><h2>${step.title}</h2><p>${step.text}</p>${step.checks ? `${asks({ players: G.players, board: [] })}<p>${step.then}</p>` : ''}${step.list ? `<dl class="moves">${step.list.map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('')}</dl><p>${step.then}</p>` : ''}</div>`;
+    if (step) h = `${says}<div><h2>${step.title}</h2><p>${step.text}</p>${step.checks ? `${asks({ players: G.players, board: [] })}<p>${step.then}</p>` : ''}${step.list ? `<dl class="moves">${step.list.map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('')}</dl><p>${step.then}</p>` : ''}${step.ask ? example(step.ask) : ''}</div>${step.ask ? choices(step.ask, tries(), 'try') : ''}`;
     else if (busy) h = G.street || G.done ? `<div><h2>${G.done ? 'Here come the last cards' : G.street === 1 ? 'Here comes the flop' : 'One more card'}</h2><p>${G.done ? 'Now we see who wins.' : G.street === 1 ? 'Three cards that everybody shares.' : 'Everybody shares this one too.'}</p></div>` : '<div><h2>Biscuit is dealing</h2><p>Everybody gets two cards. Only you can see yours.</p></div>';
     else if (wrap && S.after === 1) h = `<h2>New words</h2><dl class="words">${L.words.map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('')}</dl>`;
     else if (wrap && S.after === 2) {
-      const { ask, right, answers } = L.quiz, last = S.tried.at(-1), won = last === right;
-      h = `<div><h2>Quick check</h2><p>${ask}</p></div><div class="quiz">${answers.map(([a], i) => { const t = S.tried.includes(i); return `<button type="button" data-answer="${i}" class="${t ? i === right ? 'good' : 'miss' : ''}"${t || won ? ' aria-disabled="true"' : ''}>${a}${t ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK[i === right ? 'good' : 'miss']}"/></svg>` : ''}</button>`; }).join('')}</div>${last === undefined ? '' : `<p class="why ${won ? 'good' : 'miss'}"><b>${won ? 'Yes!' : 'Not quite.'}</b> ${answers[last][1]}${won ? '' : ' Try another one.'}</p>`}`;
+      h = `<div><h2>Quick check</h2><p>${L.quiz.ask}</p></div>${choices(L.quiz, S.tried, 'answer')}`;
     }
     else if (G.done) {
       const won = G.players[0].stack - G.players[0].start;
-      h = `<div>${L ? `<p class="finished">${TICK}Lesson ${S.lesson + 1} done. ${count() < Lessons.length ? `${Lessons.length - count()} to go.` : 'You finished them all!'}</p>` : ''}<h2>${won > 0 ? `You won ${won}` : won < 0 ? `You lost ${-won}` : 'You broke even'}</h2><p>${Coach.explain(G)}</p>${L ? `<p>${L.end}</p><p class="tell"><b>Remember</b>${L.rule}</p>` : ''}${growing() ? `<p class="tell"><b>Ready for a bigger table?</b>You have played ${S.real} hands. Hare and Tortoise want to join! Hare raises with almost anything. Tortoise is quiet, so watch out when it raises. With five animals somebody has good cards more often, so be more picky.</p>` : ''}${ready() ? '<p>You are getting good at this. Want a little less help? Pick “Facts only” in Settings.</p>' : ''}${S.topped ? `<p>${S.topped}</p>` : ''}</div>
+      h = `<div>${L ? `<p class="finished">${TICK}Lesson ${S.lesson + 1} done. ${count() >= Lessons.length ? 'You finished them all!' : S.lesson < Lessons.parts[0][2] && learned() ? 'You know all the basics! Play for real now, or keep learning.' : `${Lessons.length - count()} to go.`}</p>` : ''}<h2>${won > 0 ? `You won ${won}` : won < 0 ? `You lost ${-won}` : 'You broke even'}</h2><p>${Coach.explain(G)}</p>${L ? `<p>${L.end}</p><p class="tell"><b>Remember</b>${L.rule}</p>` : ''}${growing() ? `<p class="tell"><b>Ready for a bigger table?</b>You have played ${S.real} hands. Hare and Tortoise want to join! Hare raises with almost anything. Tortoise is quiet, so watch out when it raises. With five animals somebody has good cards more often, so be more picky.</p>` : ''}${ready() ? '<p>You are getting good at this. Want a little less help? Pick “Facts only” in Settings.</p>' : ''}${S.topped ? `<p>${S.topped}</p>` : ''}</div>
       <ul class="recap">${S.log.map(x => `<li class="${x.g}">${verdict(x, ON[x.street])}</li>`).join('')}</ul>
       <p class="note">Cards are partly luck, so look at your choices, not your chips. So far, ${S.right} of ${S.chose} were good or okay.</p>`;
     } else if (A) {
@@ -179,8 +185,8 @@
       const p = G.players[G.toAct];
       h = `<div><h2>${G.players[0].folded ? 'You are out of this one' : p ? `${p.name} is thinking` : 'Next card coming'}</h2><p>${G.players[0].folded ? 'You can still learn. Watch who bets and who gives up.' : p ? Bots.STYLE[p.id].tip : 'Everybody has had a turn.'}</p></div>`;
     }
-    const { answer: kept, do: did } = document.activeElement?.dataset || {};
-    html(box, commas(h)); if (kept) box.querySelector(`[data-answer="${kept}"]`)?.focus({ preventScroll: true });
+    const { answer: kept, try: tried, do: did } = document.activeElement?.dataset || {};
+    html(box, commas(h)); if (kept) box.querySelector(`[data-answer="${kept}"]`)?.focus({ preventScroll: true }); if (tried) box.querySelector(`[data-try="${tried}"]`)?.focus({ preventScroll: true });
     if (did === 'why') box.querySelector('[data-do=why]')?.focus({ preventScroll: true });
     if (box._h !== before) $('scroll').scrollTop = 0;
   }
@@ -191,12 +197,13 @@
     const G = S.G, A = S.advice, L = lesson(), lessonAfter = following(); let h;
     const key = document.activeElement?.dataset?.do;
     const back = '<button type="button" data-do="back">Back</button>';
-    if (step) h = `<div class="big">${S.step ? back : ''}<button type="button" class="pick" data-do="step">${S.step < L.steps.length - 1 ? 'Next' : S.log.length || S.advice ? 'Back to the hand' : 'Play the hand'}</button>${S.lesson === 0 && S.step === 0 ? '<button type="button" data-do="free">I know the basics</button>' : ''}</div>`;
+    if (step?.ask && !tries().length) h = '<p class="wait"><button type="button" class="plain" data-do="back">Back</button>Tap the answer you like.<button type="button" data-do="step">Skip</button></p>';
+    else if (step) h = `<div class="big">${S.step ? back : ''}<button type="button" class="pick" data-do="step">${S.step < L.steps.length - 1 ? 'Next' : S.log.length || S.advice ? 'Back to the hand' : 'Play the hand'}</button>${S.lesson === 0 && S.step === 0 ? '<button type="button" data-do="free">I know the basics</button>' : ''}</div>`;
     else if (dealing) h = '<p class="wait">The cards are on their way.</p>';
     else if (G.done && L && S.after < 2) h = `<div class="big">${S.after ? back : ''}<button type="button" class="pick" data-do="after">${S.after ? 'Quick check' : 'New words'}</button></div>`;
     else if (G.done && L && !S.tried.length) h = '<p class="wait"><button type="button" class="plain" data-do="back">Back</button>Tap the answer you like.<button type="button" data-do="deal">Skip</button></p>';
     else if (growing()) h = '<div class="big"><button type="button" class="pick" data-do="grow">Play with five</button><button type="button" data-do="stay">Stay with three</button></div>';
-    else if (G.done) h = `<div class="big">${L ? back : ''}<button type="button" class="pick" data-do="deal">${!L ? 'Deal the next hand' : lessonAfter < Lessons.length ? 'Next lesson' : 'Play for real'}</button></div>`;
+    else if (G.done) h = `<div class="big">${L ? back : ''}<button type="button" class="pick" data-do="deal">${!L ? 'Deal the next hand' : lessonAfter < Lessons.length ? 'Next lesson' : 'Play for real'}</button>${L && lessonAfter < Lessons.length && learned() ? '<button type="button" data-do="free">Play for real</button>' : ''}</div>`;
     else if (!A) h = `<p class="wait">${G.players[0].folded ? 'The others are finishing the hand.<button type="button" data-do="skip">Skip to the end</button>' : 'Your turn is coming up.'}</p>`;
     else {
       const l = E.legal(G), pot = E.pot(G) + l.toCall, tip = S.level === 'full' || S.show ? A.move : '';
@@ -217,7 +224,7 @@
     const at = document.activeElement?.dataset?.lesson;
     const n = count(), all = Lessons.length, free = !lesson(), pct = S.chose ? Math.round(S.right / S.chose * 100) : 0;
     html($('progress'), `<p><b>${n} of ${all}</b> ${n === all ? 'done. Well played!' : 'done'}</p><i role="progressbar" aria-label="Lessons done" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${n}" style="--v:${n / all * 100}%"></i>`);
-    html($('lessonList'), Lessons.map((l, i) => { const d = S.done[i], now = i === S.lesson; return `<li class="${state(i)}${d ? ' ticked' : ''}"><button type="button" data-lesson="${i}"${now ? ' aria-current="step"' : ''}><span class="mark">${d ? TICK : i + 1}</span><span><b>${l.title}</b><small>${now && !S.G.done ? 'You are here' : d ? `Done${d.of ? `, ${d.right} of ${d.of} good choices` : ''}` : l.about}</small></span></button></li>`; }).join(''));
+    html($('lessonList'), Lessons.map((l, i) => { const d = S.done[i], now = i === S.lesson, p = part(i); return `${i === p[1] ? `<li class="part">${p[0]}</li>` : ''}<li class="${state(i)}${d ? ' ticked' : ''}"><button type="button" data-lesson="${i}"${now ? ' aria-current="step"' : ''}><span class="mark">${d ? TICK : i + 1}</span><span><b>${l.title}</b><small>${now && !S.G.done ? 'You are here' : d ? `Done${d.of ? `, ${d.right} of ${d.of} good choices` : ''}` : l.about}</small></span></button></li>`; }).join(''));
     html($('real'), `<button type="button" data-lesson="${all}" class="${free ? 'now' : ''}"${free ? ' aria-current="step"' : ''}><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${Art.pips.s}"/></svg></span><span><b>Play for real</b><small>${free ? 'You are here' : 'The coach still helps'}</small></span></button>${S.chose ? `<p>${num(S.hands)} hand${S.hands === 1 ? '' : 's'} played.${S.net ? ` You are ${S.net > 0 ? 'up' : 'down'} ${num(Math.abs(S.net))} chips.` : ''} ${pct}% good choices.</p>` : ''}`);
     if (at && document.activeElement === document.body) menu.querySelector(`[data-lesson="${at}"]`).focus({ preventScroll: true });
     $('openLessons').setAttribute('aria-label', `${free ? '' : `Lesson ${S.lesson + 1}: ${lesson().title}. `}Lessons, ${n} of ${all} done`);
@@ -262,6 +269,7 @@
   }
   addEventListener('hashchange', () => show(at()));
   function answer(i) { const { right } = lesson().quiz; if (S.tried.includes(i) || S.tried.includes(right)) return; S.tried.push(i); save(); draw(); $('advice').querySelector('.why').scrollIntoView({ block: 'nearest' }); }
+  function tryOne(i) { const { right } = lesson().steps[S.step].ask, t = S.tries[S.step] ??= []; if (t.includes(i) || t.includes(right)) return; t.push(i); save(); draw(); $('advice').querySelector('.why').scrollIntoView({ block: 'nearest' }); }
   // Sit down with the animals you picked: the hand you were in, if it is the same table, or a new one.
   function sit() { const L = lesson(), stale = S.G.done || S.G.players.slice(1).map(p => p.id).join() !== S.team.join(); show('play'); if (L) DO.free(); else if (stale) newHand(); }
   const DO = {
@@ -285,6 +293,7 @@
     else if ('real' in b.dataset) { const L = lesson(), over = S.G.done; show('play'); if (L) DO.free(); else if (over) newHand(); }
     else if ('sit' in b.dataset) sit();
     else if (b.dataset.answer) answer(+b.dataset.answer);
+    else if (b.dataset.try) tryOne(+b.dataset.try);
     else if (b.dataset.lesson) startLesson(+b.dataset.lesson);
     else if (b.dataset.do) DO[b.dataset.do]();
     else if (b.dataset.to) setBet(+b.dataset.to);
@@ -331,6 +340,7 @@
   $('teamGo').onclick = () => { $('teamDlg').close(); if (lesson() || S.G.players.slice(1).map(p => p.id).join() !== S.team.join()) sit(); };
   // The word list also gets every word from the lessons, in the order of the alphabet.
   { const dl = $('words'), all = new Map([...dl.querySelectorAll('dt')].map(d => [d.textContent, d.nextElementSibling.innerHTML])); for (const l of Lessons) for (const [w, t] of l.words) if (!all.has(w)) all.set(w, t); dl.innerHTML = [...all].sort((a, b) => a[0].localeCompare(b[0])).map(([w, t]) => `<dt>${w}</dt><dd>${t}</dd>`).join(''); }
+  $('seatList').innerHTML = Lessons[Lessons.parts[1][1]].steps[1].list.map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('');
   $('rules').innerHTML = Lessons.map(l => `<li>${l.rule}</li>`).join('');
   const unarm = () => { armed = false; $('reset').textContent = 'Start over'; $('reset').className = ''; };
   let armed = false;

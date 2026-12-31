@@ -1,6 +1,7 @@
 // Eight taught hands. The cards and the other players' moves are arranged; your choices are free.
 // Words here are as small as possible. Each real poker word is explained the first time it is used.
 // After the hand come the new `words` and one `quiz` question; every answer says why it is right or wrong.
+// A step can have a `list`, the three questions (`checks`), or a small question of its own (`ask`): example cards, answers and reasons.
 // Seats: 0 = you, 1 = Owl, 2 = Fox, 3 = Bear. `rule` is the one thing to remember, `about` is the line in the lessons menu.
 const Lessons = [
   {
@@ -168,7 +169,7 @@ const Lessons = [
     ] }
   },
   {
-    title: 'Good hands can go bad', hello: 'This is the last lesson, and the hardest one: letting go of a hand you like.', about: 'When to let go', button: 3,
+    title: 'Good hands can go bad', hello: 'This is the last of the basics, and the hardest one: letting go of a hand you like.', about: 'When to let go', button: 3,
     hands: ['Qs Qd', 'Ad Jd', '9h 5c', 'Th 3s'], board: 'Ac Kd 8s 5h 2c',
     bots: { owl: ['c', 'b100', 'b75', 'b75'], fox: 'ffff', bear: 'ffff' },
     steps: [
@@ -189,6 +190,134 @@ const Lessons = [
       ['Keep calling to the end', 'That costs more every time, and Owl does not bet with nothing.'],
       ['Fold, and lose only a little', 'Owl probably has an ace or a king. Saving chips is a win, too.']
     ] }
+  },
+  // ---------- getting better ----------
+  {
+    title: 'Which cards to start with', hello: 'You know the basics. Now let us get better, starting with your first two cards.', about: 'Good hands for every seat', button: 0,
+    hands: ['Kd 4d', '9s 3c', 'Js 6h', 'Tc 5h'], board: 'Qc 8s 2h 9d 5c',
+    bots: { owl: 'ffff', fox: 'ffff', bear: 'ffff' },
+    steps: [
+      { at: 'hero', title: 'Your cards and your seat', text: 'You know the three questions. Now add one more: how many players still choose after me? When only one or two are left, you can play more hands, because fewer players can have something better.' },
+      { at: 'hero', title: 'A list to remember', text: 'This list is for a table of four, when nobody has raised yet:', list: [['Any seat', 'Any pair. Two cards 10 or higher. An ace with a card of its suit. Neighbors of one suit, like 8 and 9.'], ['Late', 'Any ace. A king with a card of its suit.'], ['Fold', 'All the rest. That is more than half of your hands.']], then: 'Late means that only one or two players still choose after you. With more players at the table, be more picky.' },
+      { title: 'Try it: you go first', text: 'You have these two cards, and three players still choose after you. What do you do?', ask: { cards: 'Ac 6d', right: 1, answers: [['Raise', 'An ace looks good, but three players can still have a bigger one, or a pair. Save this hand for a late seat.'], ['Fold', 'An ace and a small card of another suit is only for a late seat.']] } },
+      { title: 'Try it: same cards, late seat', text: 'Now you have the round D, and the players before you folded. Only two are left. What do you do?', ask: { cards: 'Ac 6d', right: 0, answers: [['Raise', 'Only two players are left, and they probably have less than an ace. Same cards, better seat.'], ['Fold', 'That is too careful here. With only two players left, any ace is good enough.']] } }
+    ],
+    notes: [
+      'A king and a 4, both diamonds. From the first seat I would fold them. But you are late, and only Owl and Fox are left.',
+      'You are in with a small hand. If nothing here matches your cards, do not spend more chips.',
+      'Still small? Checking is free.',
+      'This is the last card. Without a pair, just check.'
+    ],
+    end: 'When you raise from a late seat, the others often fold, and you win the blinds without showing a card. That is called stealing the blinds.',
+    rule: 'Choosing early? Only the good hands. Choosing late? Add any ace, and a king with a card of its suit.',
+    words: [['Early and late', 'How soon you choose. Early means many players come after you. Late means only one or two do.'], ['Steal', 'Raise from a late seat, and win the blinds when everybody folds.'], ['Offsuit', 'Two cards of different suits, like an ace of clubs and a 6 of diamonds.']],
+    quiz: { ask: 'Which hand can you play from any seat?', right: 1, answers: [
+      ['A king and a 7 that do not match', 'A big card and a small card do not work well together. Fold these.'],
+      ['Two fours', 'You already have a pair. If another 4 comes, you have three the same, and nobody sees it coming.'],
+      ['An ace and a 5 that do not match', 'This one is only for a late seat, when one or two players are left.']
+    ] }
+  },
+  {
+    bars: true, title: 'Count your lucky cards', hello: 'Here is a quick trick. It tells you your chance without a calculator.', about: 'Turn cards into a chance', button: 0,
+    hands: ['Jc Td', '7s 3d', 'Ah 9s', '6c 2d'], board: '9d 8h 2s 4c 5h',
+    bots: { owl: 'ffff', fox: ['c', 'b50', 'b20', 'c'], bear: 'ffff' },
+    steps: [
+      { at: 'hero', title: 'What is an out?', text: 'An out is a card that makes your hand great. Say you have four hearts. There are 13 hearts in the deck, so 9 are left. That is 9 outs. For four in a row there are 8: four cards at one end, and four at the other.' },
+      { at: 'pot', title: 'From outs to a chance', text: 'Count your outs. Then do one small sum:', list: [['Two cards to come', 'Outs times 4'], ['One card to come', 'Outs times 2']], then: 'With 9 outs and two cards to come, that is about 36 times in 100. With one card to come, about 18. It is not exact, but it is close.' },
+      { title: 'Try it: count the outs', text: 'You have a queen and a jack. These three cards come. How many cards give you a straight?', ask: { cards: 'Qs Jh', board: 'Td 9c 3s', right: 1, answers: [['4', 'You counted one end. A king works, but an 8 works, too.'], ['8', 'Four kings and four 8s. Both make five in a row.'], ['13', 'That is how many cards one suit has. For a straight, count the cards that fit at the two ends.']] } },
+      { title: 'Try it: what is the chance?', text: 'You have those 8 outs, and only one card is still to come. How often does it help you?', ask: { cards: 'Qs Jh', board: 'Td 9c 3s 2h', right: 1, answers: [['About 8 times in 100', 'That is the number of outs. Now make it times 2.'], ['About 16 times in 100', '8 times 2 is 16. The real number is 17, so the trick is very close.'], ['About 32 times in 100', 'That is times 4. It only works when two cards are still to come.']] } }
+    ],
+    notes: [
+      'Jack and 10 are both high, and they are neighbors. Hands like this can grow into a straight.',
+      'You have 8, 9, 10 and jack. A 7 or a queen makes five in a row, so you have 8 outs. Two cards are still to come: 8 times 4 is about 32 in 100. The top bar is even longer, because sometimes a pair is enough to win.',
+      'No help yet. With one card to come, it is 8 times 2, so about 16 in 100. But Fox made a small bet, so the bottom bar is short. It is still a good deal.',
+      'No 7 and no queen. Now you have no outs left, because no more cards are coming. Do not pay any more.'
+    ],
+    end: 'The card did not come this time, and that is fine. With 8 outs and two cards to come, it works about 1 time in 3. If you only pay when the deal is good, you win chips in the end.',
+    rule: 'Count your outs. Two cards to come? Times 4. One card to come? Times 2.',
+    words: [['Out', 'A card that is still in the deck and makes your hand great.'], ['Flush draw', 'Four cards of one suit. One more makes a flush. That is 9 outs.'], ['Open-ended straight draw', 'Four cards in a row, with room at both ends. That is 8 outs.']],
+    quiz: { ask: 'You have four hearts after the flop, so 9 outs. Two cards are still to come. What is your chance?', right: 1, answers: [
+      ['About 9 times in 100', 'That is only the number of outs. With two cards to come, make it times 4.'],
+      ['About 36 times in 100', '9 times 4 is 36. The real number is 35.'],
+      ['About 90 times in 100', 'That would be almost every time. Four hearts miss more often than they hit.']
+    ] }
+  },
+  {
+    title: 'What could beat me?', hello: 'Good players look at the shared cards before they bet a lot. Let me show you what they look for.', about: 'Read the shared cards', button: 0,
+    hands: ['As 9s', '6c 4d', 'Kh Tc', '5h 3d'], board: 'Ks 7d 2s 8s Jh',
+    bots: { owl: 'ffff', fox: ['c', 'b50', 'b50', 'c'], bear: 'ffff' },
+    steps: [
+      { at: 'board', title: 'The best hand there is', text: 'Look at the shared cards and ask: what is the best hand anyone could have right now? That hand is called the nuts. If you have it, nobody can beat you. If you do not, find out how far away you are.' },
+      { at: 'board', title: 'Three warning signs', text: 'Look for these in the shared cards:', list: [['Three of one suit', 'Somebody may have a flush.'], ['Three close together', 'Somebody may have a straight.'], ['A pair', 'Somebody may have a full house.']], then: 'If you see one of these and somebody bets big, one pair is often not enough.' },
+      { title: 'Try it: is this safe?', text: 'You have two aces. These cards come, and two players bet. Are your aces safe?', ask: { cards: 'Ah Ad', board: 'Js Ts 9s', right: 1, answers: [['Yes, aces are the biggest pair', 'They are, but it is still only one pair. A straight or a flush beats it, and this table can give both.'], ['No, be careful', 'Three spades and three in a row. Somebody may already have a flush or a straight.']] } },
+      { title: 'Try it: find the nuts', text: 'All five shared cards are here. What is the best hand anyone could have?', ask: { board: 'Qh 8h 5h Jd 2c', right: 2, answers: [['Three queens', 'That is strong, but look at the suits again.'], ['A straight', 'A 9 and a 10 would make one. But there is something even better here.'], ['A flush', 'Three hearts are on the table, so two more make a flush. The best one has the ace of hearts.']] } }
+    ],
+    notes: [
+      'An ace with another spade is on the list for any seat.',
+      'No pair and nothing close together, so the best hand right now is three kings. You have four spades and 9 outs. The price is fair, so stay.',
+      'A spade! Now three spades are on the table, so the nuts is a flush with the ace. That is your hand! Nobody can beat you right now, so ask for more.',
+      'Look again, because a new card can change things. There is no pair on the table, so nobody has a full house. You still have the nuts. Bet!'
+    ],
+    end: 'You could be sure, because you looked at the shared cards first. Most of the time you will not have the nuts. Then ask which hands beat you, and if this player would really have one.',
+    rule: 'Before a big bet, ask: what is the best hand anyone could have here?',
+    words: [['The nuts', 'The best hand anyone can have with these shared cards.'], ['Board', 'Another word for the shared cards on the table.'], ['Set', 'Three the same, when two of them are your own cards. It is hard for the others to see.']],
+    quiz: { ask: 'You have a flush, and there are two nines on the table. Which hand could beat you?', right: 2, answers: [
+      ['A straight', 'A flush beats a straight.'],
+      ['Three nines', 'A flush beats three the same.'],
+      ['A full house', 'When there is a pair on the table, a full house is possible, and it beats a flush.']
+    ] }
+  },
+  {
+    title: 'Somebody raised. Now what?', hello: 'It is easy when nobody raises. Let us see what to do when somebody does.', about: 'Call, raise again or fold', button: 2,
+    hands: ['Qc Jd', 'Ts 4h', '8c 7c', '9h 2d'], board: 'Qs 8d 3c 5h 2s',
+    bots: { owl: 'ffff', fox: 'rccc', bear: 'ffff' },
+    steps: [
+      { at: 'hero', title: 'A raise says “I am strong”', text: 'When somebody raises before you, you need better cards than usual. You have three choices:', list: [['Raise again', 'Your very best cards: big pairs, or ace and king.'], ['Call', 'Good cards that are not the best.'], ['Fold', 'The rest, even if you would play them when nobody raised.']], then: 'It also matters who raised. Owl only raises with great cards, so fold more. Fox raises a lot, so you can call more.' },
+      { at: 'pot', title: 'You are the big blind', text: 'This time 10 of your chips are already in. If somebody raises to 30, you only pay 20 more, so you can call a little more often. But there is a catch: after the flop you have to choose early.' },
+      { title: 'Try it: Owl raises', text: 'You are not in the blinds, and Owl raises. You have a king and a 10. What do you do?', ask: { cards: 'Ks Td', right: 2, answers: [['Raise again', 'Owl only raises with great cards, so Owl will not run away. You would put in a lot of chips with the weaker hand.'], ['Call', 'If a king comes, Owl may have a king with a bigger second card. That gets expensive.'], ['Fold', 'It is a fine hand when nobody raised. But against Owl it is usually behind.']] } },
+      { title: 'Try it: Fox raises', text: 'Fox raises, and you have two queens. What do you do?', ask: { cards: 'Qh Qc', right: 0, answers: [['Raise again', 'Two queens are one of the best starts there is, and Fox raises with many weaker cards. Make Fox pay.'], ['Call', 'That is not terrible, but you are probably ahead. Ask for more chips while you are.'], ['Fold', 'Only two aces and two kings are better pairs. Never fold these to one raise.']] } }
+    ],
+    notes: [
+      'Fox raised, and Fox raises with many kinds of cards. A queen and a jack are good enough to stay, but not good enough to raise again. You only pay 20 more.',
+      'You matched the queen, the biggest card here. Now you choose before Fox. Do not wait. Bet!',
+      'Nothing scary came. Look for the warning signs: no three of one suit, and no pair. Keep betting.',
+      'Fox is still here, and Fox calls with smaller pairs. Bet one more time.'
+    ],
+    end: 'You called because the price was good and Fox raises a lot. If Owl had raised, you should have been much more careful with the same cards.',
+    rule: 'Somebody raised? Best cards: raise again. Good cards: call. The rest: fold.',
+    words: [['Re-raise', 'Raise after somebody already raised. Before the flop, people also call it a 3-bet.'], ['Defend', 'Stay in from the blinds when somebody raises, so nobody can take them for free.']],
+    quiz: { ask: 'Owl raises. You have an ace and a 9 that do not match, and you are not in the blinds. What now?', right: 0, answers: [
+      ['Fold', 'Owl waits for great cards, so Owl often has a big pair, or an ace with a bigger second card.'],
+      ['Call', 'If an ace comes, you may still lose to a bigger second card. That costs a lot.'],
+      ['Raise again', 'Owl will not fold great cards. Save this for your best hands.']
+    ] }
+  },
+  {
+    title: 'Bluff with a backup plan', hello: 'This is the last lesson. It is a bluff that can still turn into a good hand.', about: 'Bet before you have it', button: 0,
+    hands: ['9h 8h', 'Td Ts', 'Qs 5c', 'Jd 3s'], board: 'Kh 4h 2s Ac 7d',
+    bots: { owl: 'ccff', fox: 'ffff', bear: 'ffff' },
+    steps: [
+      { at: 'hero', title: 'Two ways to win', text: 'Say you have four hearts. If you check, you only win when another heart comes. If you bet, you can win in two ways: everybody folds now, or the heart comes later.' },
+      { at: 'pot', title: 'Pick the right player', text: 'Do this against one player who folds a lot, like Owl or Tortoise. Do not do it against Bear, because Bear pays with almost anything. Against two or three players, somebody usually stays.' },
+      { title: 'Try it: only Bear is left', text: 'You have four spades. Bear checked, and it is your turn. What do you do?', ask: { cards: 'Ts 9s', board: 'Ks 6s 3d', right: 1, answers: [['Bet', 'It is the right hand, but the wrong player. Bear hardly ever folds, so you lose one of your two ways to win.'], ['Check', 'Bear will not fold, so take the free card and hope for a spade.']] } },
+      { title: 'Try it: only Owl is left', text: 'Same cards, but now it is Owl who checked. What do you do?', ask: { cards: 'Ts 9s', board: 'Ks 6s 3d', right: 0, answers: [['Bet', 'Owl folds a lot. And if Owl pays, 9 spades can still save you.'], ['Check', 'That is safe, but Owl gives up often. A bet could win the pot right now.']] } }
+    ],
+    notes: [
+      '9 and 8 of hearts are neighbors of one suit, so they are on the list for any seat.',
+      'Two hearts came, so now you have four, and 9 outs. Owl checked, and Owl folds a lot. Bet, even though you have nothing yet.',
+      'No heart, but an ace came, and that scares Owl. Bet again. If Owl pays, 9 hearts can still save you.',
+      'This is the last card, so you have no backup plan anymore. A bet now would be a real bluff.'
+    ],
+    end: 'Owl had two tens, but the ace was too scary. And if Owl had stayed, a heart would still come about 1 time in 5.',
+    rule: 'Four to a flush or a straight, and one player who folds a lot? Bet.',
+    words: [['Semi-bluff', 'A bet with a hand that is not good yet, but can still become great.'], ['Free card', 'When everybody checks, you see the next card without paying.']],
+    quiz: { ask: 'When is the best time for a bluff with a backup plan?', right: 1, answers: [
+      ['I have four hearts, and Bear is left', 'The hand is right, but Bear hates to fold. Check, and hope for a free heart.'],
+      ['I have four hearts, and Owl is left', 'Owl folds a lot, and 9 cards can still save you if Owl stays.'],
+      ['I have nothing at all, and Owl is left', 'Owl may fold. But if Owl stays, no card can save you.']
+    ] }
   }
 ];
+// Two groups: name, first lesson, and the one after the last.
+Lessons.parts = [['The basics', 0, 8], ['Getting better', 8, Lessons.length]];
 if (typeof module !== 'undefined') module.exports = Lessons;

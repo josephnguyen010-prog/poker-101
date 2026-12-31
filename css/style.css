@@ -80,7 +80,8 @@ body:not(.flat) #pot.over{visibility:hidden}
 .tell{background:var(--sun-pale);border-radius:var(--r-md);padding:12px 15px 13px}
 .tell b{font:600 21px/1.25 var(--head);display:block;margin-bottom:2px}
 .ask{margin:8px 0;padding-left:24px;display:grid;gap:7px}.ask li::marker{font-family:var(--head);font-weight:600}
-.moves{margin:10px 0;display:grid;grid-template-columns:none;gap:6px}.moves div{display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:baseline}.moves dt{font-weight:800}.moves dd{margin:0}
+.moves{margin:10px 0;display:grid;grid-template-columns:fit-content(38%) 1fr;gap:6px 12px;align-items:baseline}.moves div{display:contents}.moves dt{font-weight:800;max-width:none}.moves dd{margin:0}
+.example{display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0 4px;--w:40px}.example small{display:block;font-size:14px;color:var(--soft);margin-bottom:5px}.example span{display:flex;gap:4px}.example .card{box-shadow:0 0 0 1px #d3cac1}
 .checks{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.35}#advice p+.checks{margin:10px 0}
 .checks li{display:flex;align-items:center;gap:8px;padding:7px 0}.checks li+li{border-top:1px solid var(--rule)}
 .checks span{flex:1}.checks b{max-width:45%;text-align:right;color:var(--soft)}.checks .yes b{color:var(--good)}
@@ -145,7 +146,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 #lessonsDlg .top{padding:12px 0 6px 8px}#lessonsDlg .top button{margin-right:-4px}
 #progress{padding:0 8px 10px}#progress b{font:600 17px/1.3 var(--head)}
 #progress i{display:block;height:10px;border-radius:5px;margin-top:6px;background:linear-gradient(90deg,var(--leaf) var(--v),var(--rule) var(--v))}
-#lessonList{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#lessonList{list-style:none;margin:0;padding:0;display:grid;gap:2px}#lessonList .part{font:700 14px/1.2 var(--head);color:var(--soft);padding:12px 8px 4px}#lessonList .part:first-child{padding-top:0}
 :is(#lessonList,#real) button{width:100%;display:flex;gap:11px;align-items:center;text-align:left;background:none;padding:6px 8px;line-height:1.25;border-radius:var(--r-md)}
 :is(#lessonList,#real) b{display:block;font:600 16px/1.2 var(--head)}
 :is(#lessonList,#real) small{display:block;font-size:14px;color:var(--soft);margin-top:1px}
@@ -345,6 +346,7 @@ button.chair:focus-visible{outline:0}button.chair:focus-visible span{outline:3px
 .two-up{display:flex;flex-wrap:wrap;gap:14px}.two-up button{flex:1 0 auto}
 #trail>header{display:flex;align-items:center;gap:16px}#trail>header>div{flex:1}#trail>header img{width:68px;height:68px;border-radius:50%;flex:none}#trail header p{font-size:17px}#home #trail header button{flex:none;width:auto;margin:0 0 4px}
 #trail ol{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+#trail ol.few{grid-template-columns:repeat(5,minmax(0,1fr))}
 #trail li{position:relative;display:grid}
 #trail li+li::before{content:"";position:absolute;top:33px;left:-50%;width:100%;height:6px;background:#42352b}#trail .ticked+li::before{background:var(--leaf)}
 #trail li button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;padding:6px 4px;font-size:15px;line-height:1.25;font-weight:700;color:var(--dim);--c:60px}
@@ -371,7 +373,7 @@ button.chair:focus-visible{outline:0}button.chair:focus-visible span{outline:3px
 
 #learnTop{display:flex;align-items:end;gap:26px;margin:18px 0 26px}#learnTop>div{flex:1;font-size:17px}#learnTop button{margin-bottom:4px}
 #learnList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#learnList li{display:grid}
+#learnList li{display:grid}#learnList .part{grid-column:1/-1}#learnList .part+li~.part{margin-top:14px}
 #learnList button{display:flex;align-items:center;gap:16px;text-align:left;background:var(--box);border-radius:var(--r-lg);padding:15px 16px;line-height:1.35;box-shadow:inset 0 0 0 1px var(--line)}
 #learnList button{--c:54px}#learnList button>span{flex:1}
 #learnList .now button{box-shadow:inset 0 0 0 2px var(--sun)}
@@ -406,7 +408,7 @@ button.chair:focus-visible{outline:0}button.chair:focus-visible span{outline:3px
   .brand,#side span{font-size:13px}.brand{display:none}
   #side{width:86px;gap:4px;padding:10px 6px}#side button{flex-direction:column;justify-content:center;gap:2px;padding:4px 2px;min-height:52px;text-align:center;line-height:1.15}#side .low{display:none}#home .only-small{display:block}
   #learnList,.puz{grid-template-columns:1fr}
-  #trail ol{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}#trail li:nth-child(5)::before{display:none}
+  #trail ol{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}#trail ol:not(.few) li:nth-child(5)::before{display:none}
 }
 @media(max-width:860px) and (orientation:portrait),(max-width:599px){
   #home{flex-direction:column-reverse}
@@ -416,6 +418,7 @@ button.chair:focus-visible{outline:0}button.chair:focus-visible span{outline:3px
 @media(max-width:599px){
   #home h1,#home #playCard h1{font-size:28px}#playCard{grid-template-columns:1fr}#playCard img{grid-row:1;min-height:0;aspect-ratio:1400/560}#playCard>div{padding:14px 16px 20px}#home #playCard p{margin:3px 0 14px;font-size:16px}.two-up{gap:10px}#home :is(.gold,.light):is(button){padding:4px 10px}
   [data-view=home]>*+*{margin-top:14px}.pair{grid-template-columns:1fr;gap:14px}#home article{padding:16px}
+  #trail ol.few{grid-template-columns:repeat(3,minmax(0,1fr))}#trail .few li:nth-child(4)::before{display:none}
   #trail>header{flex-wrap:wrap;gap:13px}#trail>header img{width:56px;height:56px}#home #trail header button{width:100%}#trail header p{font-size:16px}#trail li button{font-size:14px;padding:4px 2px;--c:52px}#trail li+li::before{top:27px}
   [data-page=seats] #pages [data-view=seats]{--p:56px}[data-view=seats] header p{font-size:16px}#seatMap{width:calc(100% - 44px);min-height:250px;max-height:310px}.chair{width:90px;margin-left:-45px}.chair small{display:none}.chair b{font-size:14px}.chair span{padding:2px 8px 3px;margin-top:-9px}
   #seatFacts{top:16%;gap:20px}#seatFacts dt{font-size:14px}#seatFacts dd{font-size:22px}#seatCount>div{--c:56px}.chair i{top:-6px;left:calc(50% + var(--p)/2 - 19px);width:25px;height:25px}
