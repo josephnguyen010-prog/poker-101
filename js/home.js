@@ -54,7 +54,7 @@ const Home = ({ S, save, num, menuCount, order }) => {
   // Seats in the same order as at the 3D table, in percent of the felt. The dealer stands between Fox and Bear.
   const AT = { tortoise: [1.5, 48], owl: [16, 4], fox: [38.500, 0], host: [61.500, 0], bear: [84, 4], hare: [98.500, 48], you: [50, 100] }, FIRST = ['owl', 'fox', 'bear', 'hare', 'tortoise'];
   const inHand = () => S.lesson >= all && running(), sameTeam = () => S.G.players.slice(1).map(p => p.id).join() === S.team.join();
-  function setTeam(ids) { S.team = order.filter(id => ids.includes(id)); save(); draw(); }
+  function setTeam(ids) { S.team = order.filter(id => ids.includes(id)); S.asked = true; save(); draw(); }
   function drawSeats() {
     const map = $('seatMap'), n = S.team.length, mid = inHand(), mine = S.stacks.you ?? 1000, spot = id => `style="left:${AT[id][0]}%;top:${AT[id][1]}%"`;
     if (!map._h) {

@@ -91,7 +91,8 @@ const Coach = (() => {
     const S = bettor && B.STYLE[bettor.id];
 
     if (G.street === 0) {
-      const x = E.pct(...me.cards); let behind = 0;
+      // The usual list of starting hands puts small pairs too low. Played out against these animals, raising first with twos to sixes wins 2 to 3 big blinds a hand.
+      const pair = E.rank(me.cards[0]) === E.rank(me.cards[1]), x = pair ? Math.min(.16, E.pct(...me.cards)) : E.pct(...me.cards); let behind = 0;
       for (let j = 1; j < n; j++) { const q = G.players[j]; if (E.canAct(q) && !q.acted) behind++; }
       const two = n === 2, isBB = G.bbSeat === 0;
       const limpers = G.players.filter((p, i) => i && p.pre === 'call' && !p.folded).length;
@@ -112,6 +113,7 @@ const Coach = (() => {
       A.to = clamp5(G.raises ? G.currentBet * 3 : G.bb * (3 + limpers));
       const better = pc(1 - x);
       A.facts.push(x < .05 ? 'Wow! These are some of the best two cards you can get.' : x < .15 ? 'These are strong cards to start with.' : x < .35 ? 'These cards are okay to start with.' : x < .6 ? 'These cards are a bit weak.' : 'These cards are weak.');
+      if (pair && E.rank(me.cards[0]) < 8) A.facts.push('You already have a pair. If one more of them comes, you have three of a kind, and nobody sees it coming.');
       if (E.suit(me.cards[0]) === E.suit(me.cards[1])) A.facts.push('Both cards are the same suit. That gives you a small chance of a flush (five of one suit).');
       const t = seatText(G, behind); if (t) A.facts.push(t);
       if (bettor) A.facts.push(`${bettor.name} raised to ${G.currentBet}. That is like saying “my cards are good.” ${S.tip}`);

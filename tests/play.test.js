@@ -60,3 +60,10 @@ test('taught hands go as written when you follow the coach', () => {
   });
   assert.deepEqual(bad, {});
 });
+test('every pair is worth a raise when nobody has bet yet', () => {
+  for (const n of [2, 4, 6]) for (let r = 0; r < 13; r++) for (let button = 0; button < n; button++) {
+    const used = new Set([r * 4, r * 4 + 1]), rest = [...Array(52).keys()].filter(c => !used.has(c)), G = E.newHand({ players: IDS.slice(0, n).map(id => ({ id, name: id, stack: 1000 })), button, rig: { hands: [[r * 4, r * 4 + 1], ...Array.from({ length: n - 1 }, () => rest.splice(0, 2))], board: rest.splice(0, 5) } });
+    while (G.toAct > 0) E.act(G, 'fold'); if (G.done || E.legal(G).canCheck) continue;
+    const a = C.advise(G); assert.equal(a.move, 'raise', `${E.MANY[r]}, ${n} players`); assert(a.bars[0].v >= a.bars[1].v);
+  }
+});

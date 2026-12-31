@@ -2,8 +2,8 @@
 {
   const $ = id => document.getElementById(id), E = Engine;
   const KEY = 'poker-coach-1', START = 1000, LOW = 200;
-  const ORDER = ['tortoise', 'owl', 'fox', 'bear', 'hare'], TRIO = ['owl', 'fox', 'bear']; // left to right around the table; the lessons always use the three
-  const fresh = () => ({ v: 2, lesson: 0, step: 0, done: {}, dock: false, why: false, level: 'full', team: TRIO, speed: 'slow', stacks: {}, button: 0, G: null, advice: null, verdict: null, log: [], show: false, scored: false, after: 0, tried: [], chose: 0, right: 0, hands: 0, net: 0, topped: '', last: '', puz: null, puzzles: 0, toured: false, season: 'auto' });
+  const ORDER = ['tortoise', 'owl', 'fox', 'bear', 'hare'], TRIO = ['owl', 'fox', 'bear'], WARM = 10; // after this many real hands with the three, the other two ask to join. The order is left to right around the table; the lessons always use the three
+  const fresh = () => ({ v: 2, lesson: 0, step: 0, done: {}, dock: false, why: false, level: 'full', team: TRIO, speed: 'slow', stacks: {}, button: 0, G: null, advice: null, verdict: null, log: [], show: false, scored: false, after: 0, tried: [], chose: 0, right: 0, hands: 0, net: 0, topped: '', last: '', puz: null, puzzles: 0, toured: false, season: 'auto', real: 0, asked: false });
   let S = fresh(), timer = 0, soon = 0, dealing = false, sizing = false, betTo = 0, drawn = { hand: null, board: 0 };
   let o0 = null; try { const o = o0 = JSON.parse(localStorage.getItem(KEY)); if (o && o.G) S = { ...S, ...o, v: 2 }; if (o && o.G && o.v !== 2) Object.assign(S, { lesson: 0, done: {}, G: null }); } catch {} // the lessons were rewritten: start them again, keep chips and score
   if (o0 && !o0.done && S.lesson < Lessons.length) for (let i = 0; i < S.lesson; i++) S.done[i] = {}; // older saves did not keep a list of finished lessons
@@ -34,8 +34,10 @@
     go();
   }
 
+  // You start with three animals. Once you have had some practice, the other two ask to join, one time only.
+  const growing = () => !lesson() && S.G.done && !S.asked && S.real >= WARM && S.team.join() === TRIO.join();
   // Every fifth hand, a player who is choosing well on full help hears about the next step up.
-  const ready = () => !lesson() && S.level === 'full' && S.hands % 5 === 0 && S.chose >= 20 && S.right / S.chose >= .8;
+  const ready = () => !lesson() && !growing() && S.level === 'full' && S.hands % 5 === 0 && S.chose >= 20 && S.right / S.chose >= .8;
   // After a lesson: the next one not done yet, or the real game when all are.
   const following = () => { const left = Lessons.map((_, i) => i).filter(i => !S.done[i]); return left.find(i => i > S.lesson) ?? left[0] ?? Lessons.length; };
   const teaching = () => lesson() && S.step < lesson().steps.length;
@@ -49,7 +51,7 @@
       const me = G.players[0], won = me.stack - me.start;
       S.last = `${won > 0 ? `You won ${num(won)}` : won < 0 ? `You lost ${num(-won)}` : 'You broke even'}${me.folded ? '. You folded' : G.result.showdown ? ` with ${E.handName(E.score([...me.cards, ...G.board]))}` : ''}.`;
       if (lesson()) S.done[S.lesson] = { right: S.log.filter(x => x.g !== 'miss').length, of: S.log.length };
-      else { for (const p of G.players) S.stacks[p.id] = p.stack; S.net += G.players[0].stack - G.players[0].start; }
+      else { for (const p of G.players) S.stacks[p.id] = p.stack; S.net += G.players[0].stack - G.players[0].start; S.real++; }
     }
     const playing = here === 'play' && !G.done && !teaching(); // the table waits while another page is open
     if (playing && !G.pending && G.toAct === 0 && !S.advice) { S.advice = Coach.advise(G); S.show = sizing = false; betTo = S.advice.to; }
@@ -149,7 +151,7 @@
     }
     else if (G.done) {
       const won = G.players[0].stack - G.players[0].start;
-      h = `<div>${L ? `<p class="finished">${TICK}Lesson ${S.lesson + 1} done. ${count() < Lessons.length ? `${Lessons.length - count()} to go.` : 'You finished them all!'}</p>` : ''}<h2>${won > 0 ? `You won ${won}` : won < 0 ? `You lost ${-won}` : 'You broke even'}</h2><p>${Coach.explain(G)}</p>${L ? `<p>${L.end}</p><p class="tell"><b>Remember</b>${L.rule}</p>` : ''}${ready() ? '<p>You are getting good at this. Want a little less help? Pick “Facts only” in Settings.</p>' : ''}${S.topped ? `<p>${S.topped}</p>` : ''}</div>
+      h = `<div>${L ? `<p class="finished">${TICK}Lesson ${S.lesson + 1} done. ${count() < Lessons.length ? `${Lessons.length - count()} to go.` : 'You finished them all!'}</p>` : ''}<h2>${won > 0 ? `You won ${won}` : won < 0 ? `You lost ${-won}` : 'You broke even'}</h2><p>${Coach.explain(G)}</p>${L ? `<p>${L.end}</p><p class="tell"><b>Remember</b>${L.rule}</p>` : ''}${growing() ? `<p class="tell"><b>Ready for a bigger table?</b>You have played ${S.real} hands. Hare and Tortoise want to join! With five animals somebody has good cards more often, so be more picky.</p>` : ''}${ready() ? '<p>You are getting good at this. Want a little less help? Pick “Facts only” in Settings.</p>' : ''}${S.topped ? `<p>${S.topped}</p>` : ''}</div>
       <ul class="recap">${S.log.map(x => `<li class="${x.g}">${verdict(x, ON[x.street])}</li>`).join('')}</ul>
       <p class="note">Cards are partly luck, so look at your choices, not your chips. So far, ${S.right} of ${S.chose} were good or okay.</p>`;
     } else if (A) {
@@ -182,6 +184,7 @@
     else if (dealing) h = '<p class="wait">The cards are on their way.</p>';
     else if (G.done && L && S.after < 2) h = `<div class="big"><button type="button" class="pick" data-do="after">${S.after ? 'Quick check' : 'New words'}</button></div>`;
     else if (G.done && L && !S.tried.length) h = '<p class="wait">Tap the answer you like.<button type="button" data-do="deal">Skip</button></p>';
+    else if (growing()) h = '<div class="big"><button type="button" class="pick" data-do="grow">Play with five</button><button type="button" data-do="stay">Stay with three</button></div>';
     else if (G.done) h = `<div class="big"><button type="button" class="pick" data-do="deal">${!L ? 'Deal the next hand' : lessonAfter < Lessons.length ? 'Next lesson' : 'Play for real'}</button></div>`;
     else if (!A) h = `<p class="wait">${G.players[0].folded ? 'The others are finishing the hand.<button type="button" data-do="skip">Skip to the end</button>' : 'Your turn is coming up.'}</p>`;
     else {
@@ -255,6 +258,8 @@
     after() { S.after++; save(); draw(); },
     free() { S.lesson = Lessons.length; newHand(); },
     deal() { if (lesson()) S.lesson = following(); newHand(); },
+    grow() { S.asked = true; S.team = ORDER; drawTeam(); home.draw(); newHand(); },
+    stay() { S.asked = true; newHand(); },
     show() { S.show = true; save(); draw(); },
     why() { S.why = !S.why; save(); draw(); },
     size() { sizing = !sizing; draw(); },
@@ -277,7 +282,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || here !== 'play' || document.querySelector('dialog:modal')) return;
     const k = e.key.toLowerCase();
     if (k === 'f') choose('fold'); else if (k === 'c') choose('call'); else if (k === 'r') choose('raise');
-    else if (k === 'n') document.querySelector('#actions .pick[data-do=step],#actions .pick[data-do=after],#actions .pick[data-do=deal]')?.click();
+    else if (k === 'n') document.querySelector('#actions .pick[data-do=step],#actions .pick[data-do=after],#actions .pick[data-do=deal],#actions .pick[data-do=grow]')?.click();
   });
   // The lodge follows the real season unless you pick one.
   const dress = () => { if (threeD) Scene.dress(Seasons.pick(S.season)); $('seasonSays').textContent = `Auto follows the real date. Right now it is ${Seasons.now()}.`; };
@@ -306,7 +311,7 @@
     $('teamGo').textContent = L ? `Stop the lessons and play against ${n} animal${n > 1 ? 's' : ''}` : differs ? `Deal with ${n} animal${n > 1 ? 's' : ''}` : 'Keep playing';
     const more = n < ORDER.length || L ? 'Add animals' : 'Animals'; $('openTeam').lastElementChild.textContent = more; $('openTeam').setAttribute('aria-label', more);
   };
-  $('who').addEventListener('change', () => { S.team = boxes.filter(b => b.checked).map(b => b.value); save(); drawTeam(); home.draw(); });
+  $('who').addEventListener('change', () => { S.team = boxes.filter(b => b.checked).map(b => b.value); S.asked = true; save(); drawTeam(); home.draw(); });
   $('openTeam').onclick = () => { drawTeam(); $('teamDlg').showModal(); $('teamDlg').scrollTop = 0; };
   $('teamGo').onclick = () => { $('teamDlg').close(); if (lesson() || S.G.players.slice(1).map(p => p.id).join() !== S.team.join()) sit(); };
   $('rules').innerHTML = Lessons.map(l => `<li>${l.rule}</li>`).join('');
@@ -315,7 +320,7 @@
   $('openSetup').onclick = () => { unarm(); dress(); $('setupDlg').showModal(); $('setupDlg').scrollTop = 0; };
   $('reset').onclick = () => {
     if (!armed) { armed = true; $('reset').textContent = 'Yes, clear my score and lessons'; $('reset').className = 'danger'; return; }
-    quiet = true; Object.assign(S, { lesson: 0, done: {}, stacks: {}, chose: 0, right: 0, hands: 0, net: 0, last: '', puz: null, puzzles: 0 }); $('setupDlg').close(); newHand(); home.draw(); };
+    quiet = true; Object.assign(S, { lesson: 0, done: {}, stacks: {}, chose: 0, right: 0, hands: 0, net: 0, last: '', puz: null, puzzles: 0, real: 0, asked: false, team: TRIO }); drawTeam(); $('setupDlg').close(); newHand(); home.draw(); };
   for (const d of document.querySelectorAll('dialog')) {
     d.addEventListener('click', e => { const r = d.getBoundingClientRect(); if (e.target === d && d.matches(':modal') && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close(); });
     if (Scene) new MutationObserver(() => Scene.pause(here !== 'play' || d.matches(':modal'))).observe(d, { attributes: true, attributeFilter: ['open'] });
