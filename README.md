@@ -2,7 +2,7 @@
 
 Learn Texas hold'em by playing it: **[play it here](https://josephnguyen010-prog.github.io/poker-101/)**, or open `index.html` in a browser. There is no account, no install and no real money.
 
-The first eight hands are arranged to teach one idea each, in very small words, and each ends with one rule to remember, a few new words and a quick question. After that every hand is random. Before each choice the coach shows what you have, your chance to win, the price and the move it would make. "How much help?" turns that down as you improve. Keys: F fold, C check or call, R bet or raise, N next.
+The first eight hands are arranged to teach one idea each, in very small words, and each ends with one rule to remember, a few new words and a quick question. After that every hand is random. Before each choice the coach shows what you have and the move it would make. "Show me why" adds your chance to win and the price. "How much the coach helps" in Settings turns that down as you improve. Keys: F fold, C check or call, R bet or raise, N next.
 
 - `js/engine.js` the rules: betting, side pots, comparing hands, odds
 - `js/bots.js` the five opponents and their habits (change the numbers in `STYLE`)
@@ -20,7 +20,7 @@ The first eight hands are arranged to teach one idea each, in very small words, 
 - `js/ui.js`, `js/art.js`, `css/style.css` the panels, buttons and text
 - `js/vendor/three.min.js` three.js r160, the 3D library (MIT licence)
 
-The bar at the top counts your good and okay choices. If a browser cannot show 3D, the same table appears flat.
+The lessons menu, opened from the top bar, counts your good and okay choices. If a browser cannot show 3D, the same table appears flat.
 
 The coach never looks at hidden cards. It estimates what each opponent could hold from their habits and bets, then deals out the rest 2,000 times. That is a good guide for a beginner, not a perfect solver.
 

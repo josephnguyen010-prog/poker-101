@@ -3,11 +3,12 @@
   const $ = id => document.getElementById(id), E = Engine;
   const KEY = 'poker-coach-1', START = 1000, LOW = 200;
   const ORDER = ['tortoise', 'owl', 'fox', 'bear', 'hare'], TRIO = ['owl', 'fox', 'bear']; // left to right around the table; the lessons always use the three
-  const fresh = () => ({ v: 2, lesson: 0, step: 0, done: {}, menu: true, level: 'full', team: TRIO, speed: 'slow', stacks: {}, button: 0, G: null, advice: null, verdict: null, log: [], show: false, scored: false, after: 0, tried: [], chose: 0, right: 0, hands: 0, net: 0, topped: '', last: '', puz: null, puzzles: 0, toured: false, season: 'auto' });
-  let S = fresh(), timer = 0, soon = 0, dealing = false, betTo = 0, drawn = { hand: null, board: 0 };
+  const fresh = () => ({ v: 2, lesson: 0, step: 0, done: {}, dock: false, why: false, level: 'full', team: TRIO, speed: 'slow', stacks: {}, button: 0, G: null, advice: null, verdict: null, log: [], show: false, scored: false, after: 0, tried: [], chose: 0, right: 0, hands: 0, net: 0, topped: '', last: '', puz: null, puzzles: 0, toured: false, season: 'auto' });
+  let S = fresh(), timer = 0, soon = 0, dealing = false, sizing = false, betTo = 0, drawn = { hand: null, board: 0 };
   let o0 = null; try { const o = o0 = JSON.parse(localStorage.getItem(KEY)); if (o && o.G) S = { ...S, ...o, v: 2 }; if (o && o.G && o.v !== 2) Object.assign(S, { lesson: 0, done: {}, G: null }); } catch {} // the lessons were rewritten: start them again, keep chips and score
   if (o0 && !o0.done && S.lesson < Lessons.length) for (let i = 0; i < S.lesson; i++) S.done[i] = {}; // older saves did not keep a list of finished lessons
   if (S.size) { S.team = S.size === 5 ? ORDER : S.size === 1 ? ['fox'] : TRIO; delete S.size; } // older saves only had a number
+  delete S.menu; // the lessons used to stay open beside the table
   S.team = ORDER.filter(id => [].concat(S.team).includes(id)); if (!S.team.length) S.team = TRIO;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
   const lesson = () => Lessons[S.lesson];
@@ -51,7 +52,7 @@
       else { for (const p of G.players) S.stacks[p.id] = p.stack; S.net += G.players[0].stack - G.players[0].start; }
     }
     const playing = here === 'play' && !G.done && !teaching(); // the table waits while another page is open
-    if (playing && !G.pending && G.toAct === 0 && !S.advice) { S.advice = Coach.advise(G); S.show = false; betTo = S.advice.to; }
+    if (playing && !G.pending && G.toAct === 0 && !S.advice) { S.advice = Coach.advise(G); S.show = sizing = false; betTo = S.advice.to; }
     save(); draw();
     if (playing) { // and nobody plays before everyone has picked up their cards
       const hold = threeD ? Scene.wait() * 1000 : 0, quick = G.players[0].folded ? .45 : 1, pace = (S.speed === 'fast' ? .5 : 1) * quick;
@@ -100,7 +101,7 @@
     html($('opps'), G.players.slice(1).map((p, k) => {
       const i = k + 1, open = G.done;
       return `<div class="seat ${p.folded ? 'out' : ''} ${G.toAct === i && !step ? 'turn' : ''}"><div class="tag"><div class="face">${Art.avatar(p.id)}${G.button === i ? '<span class="dealer" title="Dealer button">D</span>' : ''}</div>
-      <strong>${p.name}</strong>${p.folded ? '<small class="gone">Folded</small>' : `<small class="habit">${Bots.STYLE[p.id].habit}</small>`}<small class="stack">${num(p.stack)}<span class="long"> chips</span></small>${tagLine(p, i)}</div>
+      <strong>${p.name}</strong>${p.folded ? '<small class="gone">Folded</small>' : ''}<small class="stack">${num(p.stack)}<span class="long"> chips</span></small>${tagLine(p, i)}</div>
       <div class="mini">${p.cards.map(c => Art.card(open ? c : null, open && !p.folded ? mark(c) : '')).join('')}</div>${did(p, i)}</div>`;
     }).join(''));
     html($('board'), [0, 1, 2, 3, 4].map(i => Art.card(G.board[i], (i >= drawn.board && G.board[i] !== undefined ? 'new ' : '') + mark(G.board[i]))).join(''));
@@ -110,7 +111,7 @@
     $('board').classList.toggle('focus', !!step && step.at === 'board');
     $('pot').classList.toggle('over', G.done); $('pot').classList.toggle('focus', !!step && step.at === 'pot');
     const shown = drawn.board; drawn = { hand: G.players[0].cards.join(), board: G.board.length };
-    html($('tally'), S.chose ? `${TICK}<b>${num(S.right)} of ${num(S.chose)}</b><span>good choices</span>` : ''); $('tally').hidden = !S.chose; $('tally').title = 'Choices the coach called good or okay';
+    $('host').hidden = !step; // Biscuit's name is only needed while a lesson is explaining the table
     // While cards are on their way, the coach keeps quiet about them, and so does the table about who wins.
     clearTimeout(soon); dealing = false;
     if (threeD) {
@@ -119,7 +120,7 @@
       if (dealing && here === 'play') soon = setTimeout(draw, Math.max(120, Scene.wait() * 1000 + 20));
     }
     $('table').classList.toggle('dealing', dealing && G.done);
-    html($('score'), L ? `Lesson ${S.lesson + 1} of ${Lessons.length}<span class="title">: ${L.title}</span>` : S.net ? `${S.net > 0 ? 'Up' : 'Down'} ${num(Math.abs(S.net))}` : 'Even');
+    html($('score'), L ? `Lesson ${S.lesson + 1} of ${Lessons.length}<span class="title">: ${L.title}</span>` : 'Lessons');
     drawCoach(step); drawActions(step); drawLessons();
   }
 
@@ -135,7 +136,6 @@
     const v = S.verdict && (!G.done || dealing) && !step ? S.verdict : null;
     $('verdict').className = v ? v.g : ''; html($('verdict'), v ? commas(verdict(v)) : '');
     const busy = dealing && !step;
-    $('level').hidden = !!step || G.done && !busy;
     const wrap = L && G.done && !busy; // the end of a lesson has three parts of its own
     const marks = step ? L.steps.map(() => '') : wrap ? ['', '', ''] : STREET, at = step ? S.step : wrap ? S.after : G.street;
     $('street').hidden = marks.length < 2; $('street').setAttribute('aria-label', step || wrap ? `Step ${at + 1} of ${marks.length}` : 'Stage of the hand');
@@ -151,20 +151,27 @@
       const won = G.players[0].stack - G.players[0].start;
       h = `<div>${L ? `<p class="finished">${TICK}Lesson ${S.lesson + 1} done. ${count() < Lessons.length ? `${Lessons.length - count()} to go.` : 'You finished them all!'}</p>` : ''}<h2>${won > 0 ? `You won ${won}` : won < 0 ? `You lost ${-won}` : 'You broke even'}</h2><p>${Coach.explain(G)}</p>${L ? `<p>${L.end}</p><p class="tell"><b>Remember</b>${L.rule}</p>` : ''}${ready() ? '<p>You are getting good at this. Want a little less help? Pick “Facts only” in Settings.</p>' : ''}${S.topped ? `<p>${S.topped}</p>` : ''}</div>
       <ul class="recap">${S.log.map(x => `<li class="${x.g}">${verdict(x, ON[x.street])}</li>`).join('')}</ul>
-      <p class="note">You can choose well and still lose, because cards are partly luck. What counts is choosing well. So far, ${S.right} of your ${S.chose} choices were good or okay.</p>`;
+      <p class="note">Cards are partly luck, so look at your choices, not your chips. So far, ${S.right} of ${S.chose} were good or okay.</p>`;
     } else if (A) {
       const note = L && L.notes[G.street];
       h = `<h2>${S.level === 'off' ? 'Your turn. What do you do?' : `You have ${A.short}`}</h2>`;
-      if (S.level !== 'off') h += S.level === 'full' || S.show ? `<div class="tell"><b>I would ${moveName(A).toLowerCase()}</b>${A.why}</div>` : '';
-      if (S.level !== 'off') h += bars(A);
-      h += `<div class="facts">${note && S.level !== 'off' ? `<p>${note}</p>` : ''}${S.level === 'off' ? '<p>You choose first. Then I will tell you what I think.</p>' : A.facts.map(f => `<p>${f}</p>`).join('')}</div>`;
+      if (S.level === 'off') h += '<p>You choose first. Then I will tell you what I think.</p>';
+      else { // the move and one reason; the numbers wait behind a button, except when they are the help you asked for or what the lesson is about
+        const facts = bars(A) + `<div class="facts">${A.facts.map(f => `<p>${f}</p>`).join('')}</div>`;
+        if (S.level === 'full' || S.show) h += `<div class="tell"><b>I would ${moveName(A).toLowerCase()}</b>${A.why}</div>`;
+        if (note) h += `<p>${note}</p>`;
+        if (S.level === 'hint') h += facts;
+        else if (L && L.bars) h += bars(A);
+        else h += `${S.why ? facts : ''}<button type="button" class="soft" data-do="why" aria-expanded="${S.why}">${S.why ? 'Hide the numbers' : 'Show me why'}</button>`;
+      }
       if (S.level === 'hint' && !S.show) h += '<button type="button" class="soft" data-do="show">Tell me the move</button>';
     } else {
       const p = G.players[G.toAct];
       h = `<div><h2>${G.players[0].folded ? 'You are out of this one' : p ? `${p.name} is thinking` : 'Next card coming'}</h2><p>${G.players[0].folded ? 'You can still learn. Watch who bets and who gives up.' : p ? Bots.STYLE[p.id].tip : 'Everybody has had a turn.'}</p></div>`;
     }
-    const kept = document.activeElement?.dataset?.answer;
+    const { answer: kept, do: did } = document.activeElement?.dataset || {};
     html(box, commas(h)); if (kept) box.querySelector(`[data-answer="${kept}"]`)?.focus({ preventScroll: true });
+    if (did === 'why') box.querySelector('[data-do=why]')?.focus({ preventScroll: true });
     if (box._h !== before) $('scroll').scrollTop = 0;
   }
 
@@ -183,34 +190,33 @@
       betTo = Math.max(l.min, Math.min(l.max, betTo));
       const r5 = x => Math.max(l.min, Math.min(l.max, Math.round(x / 5) * 5)), base = G.currentBet;
       const sizes = [['Smallest', l.min], ['Half pot', r5(base + pot / 2)], ['Full pot', r5(base + pot)], ['All in', l.max]].filter((s, i, a) => i === 0 || s[1] > a[i - 1][1]);
-      h = (l.canRaise ? `<div class="size">${sizes.map(([n, to]) => `<button type="button" data-to="${to}" class="${to === betTo ? 'on' : ''}">${n}</button>`).join('')}<input id="betSize" type="range" min="${l.min}" max="${l.max}" step="1" value="${betTo}" aria-label="Bet size" aria-valuetext="${num(betTo)} chips" style="--v:${share(l)}%"></div>` : '') +
-        `<div class="big">${l.canCheck ? '' : `<button type="button" data-do="fold" class="${tip === 'fold' ? 'pick' : ''}">Fold</button>`}<button type="button" data-do="call" class="${tip === 'call' || tip === 'check' ? 'pick' : ''}">${l.canCheck ? 'Check' : `Call ${num(l.toCall)}`}</button>${l.canRaise ? `<button type="button" data-do="raise" id="raiseBtn" class="${tip === 'raise' ? 'pick' : ''}">${raiseText(l)}</button>` : ''}</div>`;
+      h = (l.canRaise && sizing ? `<div class="size">${sizes.map(([n, to]) => `<button type="button" data-to="${to}" class="${to === betTo ? 'on' : ''}">${n}</button>`).join('')}<input id="betSize" type="range" min="${l.min}" max="${l.max}" step="1" value="${betTo}" aria-label="Bet size" aria-valuetext="${num(betTo)} chips" style="--v:${share(l)}%"></div>` : '') +
+        `<div class="big">${l.canCheck ? '' : `<button type="button" data-do="fold" class="${tip === 'fold' ? 'pick' : ''}">Fold</button>`}<button type="button" data-do="call" class="${tip === 'call' || tip === 'check' ? 'pick' : ''}">${l.canCheck ? 'Check' : `Call ${num(l.toCall)}`}</button>${l.canRaise ? `<span class="split"><button type="button" data-do="raise" id="raiseBtn" class="${tip === 'raise' ? 'pick' : ''}">${raiseText(l)}</button>${sizes.length > 1 ? `<button type="button" data-do="size" class="${tip === 'raise' ? 'pick' : ''}" aria-expanded="${sizing}" aria-label="Change how much"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg><span>Change</span></button>` : ''}</span>` : ''}</div>`;
     }
     html($('actions'), h);
-    if (key && document.activeElement === document.body) ($('actions').querySelector('.pick') || $('actions').querySelector('.big button'))?.focus({ preventScroll: true });
+    if (key && document.activeElement === document.body) (key === 'size' && $('actions').querySelector('[data-do=size]') || $('actions').querySelector('.pick') || $('actions').querySelector('.big button'))?.focus({ preventScroll: true });
   }
   // ---------- the lessons menu ----------
-  // On a wide screen it stays open beside the table. Elsewhere a strip with a dot for every lesson opens it on top.
+  // The button at the top opens it. On a wide screen it then stays beside the table until you close it; elsewhere it opens on top.
   const menu = $('lessonsDlg'), count = () => Object.keys(S.done).length, state = i => i === S.lesson ? 'now' : S.done[i] ? 'done' : '';
   function drawLessons() {
     const at = document.activeElement?.dataset?.lesson;
     const n = count(), all = Lessons.length, free = !lesson(), pct = S.chose ? Math.round(S.right / S.chose * 100) : 0;
     html($('progress'), `<p><b>${n} of ${all}</b> ${n === all ? 'done. Well played!' : 'done'}</p><i role="progressbar" aria-label="Lessons done" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${n}" style="--v:${n / all * 100}%"></i>`);
     html($('lessonList'), Lessons.map((l, i) => { const d = S.done[i], now = i === S.lesson; return `<li class="${state(i)}${d ? ' ticked' : ''}"><button type="button" data-lesson="${i}"${now ? ' aria-current="step"' : ''}><span class="mark">${d ? TICK : i + 1}</span><span><b>${l.title}</b><small>${now && !S.G.done ? 'You are here' : d ? `Done${d.of ? `, ${d.right} of ${d.of} good choices` : ''}` : l.about}</small></span></button></li>`; }).join(''));
-    html($('real'), `<button type="button" data-lesson="${all}" class="${free ? 'now' : ''}"${free ? ' aria-current="step"' : ''}><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${Art.pips.s}"/></svg></span><span><b>Play for real</b><small>${free ? 'You are here' : 'The coach still helps'}</small></span></button>${S.chose ? `<p>${num(S.hands)} hand${S.hands === 1 ? '' : 's'} played. ${pct}% good choices.</p>` : ''}`);
-    html($('dots'), Lessons.map((_, i) => `<i class="${state(i)}${S.done[i] ? ' ticked' : ''}"></i>`).join('')); $('rail').lastElementChild.textContent = `${n} of ${all}`;
+    html($('real'), `<button type="button" data-lesson="${all}" class="${free ? 'now' : ''}"${free ? ' aria-current="step"' : ''}><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${Art.pips.s}"/></svg></span><span><b>Play for real</b><small>${free ? 'You are here' : 'The coach still helps'}</small></span></button>${S.chose ? `<p>${num(S.hands)} hand${S.hands === 1 ? '' : 's'} played.${S.net ? ` You are ${S.net > 0 ? 'up' : 'down'} ${num(Math.abs(S.net))} chips.` : ''} ${pct}% good choices.</p>` : ''}`);
     if (at && document.activeElement === document.body) menu.querySelector(`[data-lesson="${at}"]`).focus({ preventScroll: true });
-    for (const b of [$('rail'), $('openLessons')]) b.setAttribute('aria-label', `Lessons, ${n} of ${all} done`);
+    $('openLessons').setAttribute('aria-label', `${free ? '' : `Lesson ${S.lesson + 1}: ${lesson().title}. `}Lessons, ${n} of ${all} done`);
   }
   const roomy = () => { if (here !== 'play') return false; const p = $('coach').getBoundingClientRect(); return innerWidth > 860 && innerHeight > 520 && p.left - 316 > Math.max(600, .8 * (innerHeight - 68)); };
   function placeMenu() {
     if (menu.matches(':modal')) return;
-    const dock = roomy() && S.menu; menu.toggleAttribute('open', dock); document.body.classList.toggle('docked', dock);
+    const dock = roomy() && S.dock; menu.toggleAttribute('open', dock); document.body.classList.toggle('docked', dock);
     $('hideLessons').setAttribute('aria-label', dock ? 'Hide the lessons' : 'Close'); if (threeD) Scene.resize();
   }
-  const openMenu = () => { if (roomy()) { S.menu = true; save(); placeMenu(); $('hideLessons').focus({ preventScroll: true }); } else { menu.showModal(); menu.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); } };
-  $('rail').onclick = $('openLessons').onclick = openMenu;
-  $('hideLessons').onclick = () => { if (menu.matches(':modal')) menu.close(); else { S.menu = false; save(); placeMenu(); $('rail').focus({ preventScroll: true }); } };
+  const openMenu = () => { if (roomy()) { S.dock = !S.dock; save(); placeMenu(); if (S.dock) $('hideLessons').focus({ preventScroll: true }); } else { menu.showModal(); menu.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); } };
+  $('openLessons').onclick = openMenu;
+  $('hideLessons').onclick = () => { if (menu.matches(':modal')) menu.close(); else { S.dock = false; save(); placeMenu(); $('openLessons').focus({ preventScroll: true }); } };
   menu.addEventListener('close', placeMenu);
   addEventListener('resize', placeMenu);
   function startLesson(i) { const resume = here !== 'play' && i === S.lesson && !S.G.done; if (menu.matches(':modal')) menu.close(); show('play'); if (resume || i === S.lesson && !lesson()) return; S.lesson = i; newHand(); $('scroll').scrollTop = 0; }
@@ -250,6 +256,8 @@
     free() { S.lesson = Lessons.length; newHand(); },
     deal() { if (lesson()) S.lesson = following(); newHand(); },
     show() { S.show = true; save(); draw(); },
+    why() { S.why = !S.why; save(); draw(); },
+    size() { sizing = !sizing; draw(); },
     skip, fold: () => choose('fold'), call: () => choose('call'), raise: () => choose('raise')
   };
   document.addEventListener('click', e => {
@@ -273,10 +281,9 @@
   });
   // The lodge follows the real season unless you pick one.
   const dress = () => { if (threeD) Scene.dress(Seasons.pick(S.season)); $('seasonSays').textContent = `Auto follows the real date. Right now it is ${Seasons.now()}.`; };
-  const same = (name, v) => { for (const i of document.getElementsByName(name)) i.checked = i.value === String(v); };
-  for (const [group, name] of [['level', 'level'], ['level2', 'level'], ['speed', 'speed'], ['season', 'season']]) for (const i of document.getElementsByName(group)) {
+  for (const name of ['level', 'speed', 'season']) for (const i of document.getElementsByName(name)) {
     i.checked = i.value === String(S[name] ?? 'auto');
-    i.addEventListener('change', () => { S[name] = i.value; save(); if (name === 'level') { same('level', i.value); same('level2', i.value); S.show = false; draw(); } if (name === 'season') { dress(); home.draw(here); } });
+    i.addEventListener('change', () => { S[name] = i.value; save(); if (name === 'level') { S.show = false; draw(); } if (name === 'season') { dress(); home.draw(here); } });
   }
   const RANKS = [
     ['Royal flush', 'The five biggest cards, all one suit', 'As Ks Qs Js Ts', 5, 9], ['Straight flush', 'Five in a row, all one suit', '9h 8h 7h 6h 5h', 5, 8], ['Four of a kind', 'Four the same', 'Jc Jh Js Jd 4c', 4, 7],
@@ -323,7 +330,7 @@
     box: $('table'), lost: flat, season: Seasons.pick(S.season),
     labels: i => i < 0 ? { tag: $('host') } : i ? { tag: $('opps').children[i - 1]?.querySelector('.tag'), did: $('opps').children[i - 1]?.querySelector('.did') } : { tag: $('hero').querySelector('.tag'), did: $('hero').querySelector('.did'), pot: $('pot') },
     freeRect: () => { const t = $('table').getBoundingClientRect(), a = $('actions').getBoundingClientRect(), c = $('coach').getBoundingClientRect(), top = $('topbar').getBoundingClientRect().bottom;
-      const right = c.left > t.left + 100 ? c.left : t.right, bottom = Math.min(t.bottom, a.left < right - 20 ? a.top : Infinity, right === t.right ? c.top : Infinity); const side = document.body.classList.contains('docked') ? 308 : $('rail').offsetWidth ? 84 : 0; return { x: side, y: Math.max(0, top - t.top), w: right - t.left - side, h: Math.max(120, bottom - Math.max(top, t.top)) }; }
+      const right = c.left > t.left + 100 ? c.left : t.right, bottom = Math.min(t.bottom, a.left < right - 20 ? a.top : Infinity, right === t.right ? c.top : Infinity); const side = document.body.classList.contains('docked') ? 308 : 0; return { x: side, y: Math.max(0, top - t.top), w: right - t.left - side, h: Math.max(120, bottom - Math.max(top, t.top)) }; }
   });
   // The fonts come from the internet, so the game never waits for them: they are switched on when they arrive.
   const fonts = $('fonts'), dress = () => { fonts.media = 'all'; if (threeD) document.fonts?.load('700 40px Bitter').then(Scene.refont).catch(() => {}); document.fonts?.ready.then(Tour.place); };

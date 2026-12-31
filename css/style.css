@@ -7,7 +7,7 @@
   --lift:0 1px 2px #1a0f0840,0 8px 22px #1a0f0838;
   --head:Bitter,Rockwell,Georgia,serif;
   --out:cubic-bezier(.23,1,.32,1);
-  --panel:clamp(330px,30vw,410px);--side:84px
+  --panel:clamp(300px,25vw,360px);--side:0px
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -16,7 +16,6 @@ body{height:100dvh;margin:0;color-scheme:light;background:var(--wall);color:var(
 ::selection{background:var(--sun);color:var(--ink)}
 h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
 p{margin:0;text-wrap:pretty}
-#bar p{text-wrap:nowrap;flex:none}
 b,.tag,.did,#pot,button,#score{font-variant-numeric:lining-nums tabular-nums}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:var(--r-sm);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .12s var(--out),background-color .12s,box-shadow .12s var(--out)}
@@ -24,16 +23,10 @@ button{min-height:44px;border:0;border-radius:var(--r-sm);cursor:pointer;touch-a
 
 /* Top bar */
 #topbar{position:absolute;z-index:3;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));pointer-events:none}
-#bar,#topbar nav button{pointer-events:auto;background:var(--paper);border-radius:var(--r-md);height:44px;display:flex;align-items:center;box-shadow:var(--lift);white-space:nowrap}
-#bar{padding:0 18px}
-#bar>*+*{border-left:2px solid var(--rule);margin-left:9px;padding-left:15px}#bar>p+p{margin-left:14px}
-#toHome{display:flex;align-items:center;gap:9px;margin-left:-8px;padding:0 6px}#toHome b{font:700 21px/1.15 var(--head)}
-#score{font-weight:700;font-size:15px;line-height:26px}
-#tally{display:flex;align-items:center;gap:6px;font-size:15px;line-height:26px;font-weight:700}
-#tally svg{width:20px;height:20px;fill:none;stroke:var(--good);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-#tally span{color:var(--soft)}
-#topbar nav{display:flex;gap:8px;flex:none}
-#topbar nav button{gap:8px;padding:0 16px;font-weight:700;font-size:15px}
+#bar,#topbar nav{pointer-events:auto;background:var(--paper);border-radius:var(--r-md);height:44px;display:flex;align-items:center;box-shadow:var(--lift);white-space:nowrap}
+#bar{padding:0 6px}#topbar button{display:flex;align-items:center;gap:8px;background:none;padding:0 12px;font-weight:700;font-size:15px}
+#topbar #toHome{gap:9px}#toHome b{font:700 21px/1.15 var(--head)}
+#topbar nav{padding:0 6px;flex:none}
 #topbar svg,.top svg,#verdict svg,.recap svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* Table */
@@ -49,8 +42,8 @@ body:not(.flat) :is(.tag,.did,#pot){position:absolute;left:0;top:0;white-space:n
 .tag{background:var(--paper);border-radius:var(--r-sm);padding:5px 12px 6px;text-align:center;line-height:1.2;box-shadow:var(--lift)}
 .tag strong{display:block;font:700 16px/1.15 var(--head)}
 .tag small{display:block;font-size:14px;font-weight:700}
-.tag .habit{font-size:13px;font-weight:500;color:var(--soft)}
-.turn .tag{background:var(--sun)}.turn .habit{color:var(--ink)}
+#host .habit{font-size:13px;font-weight:500}
+.turn .tag{background:var(--sun)}
 #host{background:#24242c;box-shadow:var(--lift)}#host strong{color:#fff}#host .habit{color:#d9d4cc}.flat #host{display:none}
 .out .tag{background:#ddd5cb;color:var(--soft);box-shadow:none}
 .act{display:none}
@@ -94,13 +87,12 @@ body:not(.flat) #pot.over{visibility:hidden}
 .bar i{display:block;height:14px;border-radius:7px;background:var(--wash);margin-top:6px;overflow:hidden}
 .bar i::before{content:"";display:block;height:100%;width:var(--v);background:var(--leaf);border-radius:7px}
 .bar.need i::before{background:var(--blue)}
+.soft{align-self:start}
 .soft,.row button{background:var(--wash);font-weight:700;padding:0 18px}
 
 /* Choices side by side */
 fieldset{border:0;margin:0;padding:0}
 legend{font-size:15px;font-weight:700;padding:0;margin-bottom:7px}
-#level{flex:none;padding:14px 22px 20px;box-shadow:0 -2px 0 var(--rule)}
-#level legend{float:left;width:100%}#level legend+*{clear:both}
 .seg{display:flex;flex-wrap:wrap}
 .seg label{flex:1;position:relative;background:var(--wash);padding:3px}
 .seg label:first-of-type{border-radius:var(--r-sm) 0 0 var(--r-sm)}.seg label:last-of-type{border-radius:0 var(--r-sm) var(--r-sm) 0}
@@ -115,6 +107,12 @@ legend{font-size:15px;font-weight:700;padding:0;margin-bottom:7px}
 .big{display:flex;gap:10px;justify-content:center}
 .big button{flex:0 1 210px;font:700 19px/1.15 var(--head);background:var(--paper);box-shadow:var(--lift);min-height:56px;padding:4px 10px;border-radius:var(--r-md)}
 .big .pick{background:var(--sun)}
+/* Raise, with a small button beside it that opens the bet sizes */
+.split{flex:0 1 290px;display:flex;border-radius:var(--r-md);box-shadow:var(--lift)}
+.big .split button{box-shadow:none;flex:1 1 auto;border-radius:var(--r-md) 0 0 var(--r-md)}.big .split button:only-child{border-radius:var(--r-md)}
+.big .split [data-do=size]{flex:none;display:flex;align-items:center;gap:7px;font:700 14px/1.2 "Nunito Sans",system-ui,sans-serif;padding:0 14px;border-left:2px solid var(--rule);border-radius:0 var(--r-md) var(--r-md) 0}
+.big .split .pick[data-do=size]{border-color:#d2983a}
+.split svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .big button:active{transform:scale(.97)}
 .size{display:flex;align-items:center;gap:2px;align-self:center;background:var(--paper);border-radius:var(--r-md);padding:4px 16px 4px 4px;box-shadow:var(--lift);max-width:100%}
 .size button{flex:none;background:none;font-weight:700;font-size:14px;padding:0 12px;white-space:nowrap}
@@ -128,15 +126,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .wait:has(button){padding-right:6px}
 .wait button{background:var(--sun);font-weight:800;padding:0 16px}
 
-/* Lessons: a strip with dots at the left edge, or the whole menu where there is room */
-#rail{position:absolute;z-index:2;left:16px;top:calc(68px + env(safe-area-inset-top,0px));width:68px;padding:12px 0 11px;background:var(--paper);border-radius:var(--r-md);box-shadow:var(--lift);display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1.2}
-#rail svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#rail b{font-size:14px}#rail small{font-size:14px;font-weight:700;color:var(--soft)}
-#dots{display:grid;gap:7px;padding:6px 0}
-#dots i{width:14px;height:14px;border-radius:50%;background:#d9d1c8}
-#dots .ticked{background:var(--leaf)}#dots .now{background:var(--sun);box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--sun)}
-#topbar #openLessons{display:none}
-.docked{--side:308px}.docked #rail{display:none}
+/* Lessons: the menu opens over the table, or beside it where there is room */
+.docked{--side:308px}
 #lessonsDlg{padding:0 14px 14px;inset:0 auto 0 0;margin:0;height:100dvh;max-height:none;width:min(340px,calc(100vw - 40px));border-radius:0 var(--r-lg) var(--r-lg) 0}
 #lessonsDlg[open]:modal{animation:slide .22s var(--out)}
 @keyframes slide{from{transform:translateX(-30px);opacity:0}}
@@ -207,8 +198,8 @@ dt{font-family:var(--head);font-weight:600;max-width:150px}dd{margin:0}
 
 @media(hover:hover) and (pointer:fine){
   #keys{display:block}
-  :is(#lessonList,#real) button:not([aria-current]):hover,#rail:hover{background:var(--wash)}
-  #topbar nav button:hover,.size button:not(.on):hover,.soft:hover,.quiz button:not([aria-disabled]):hover,.row button:not(.danger):hover,.top button:hover{background:#e7e1da}
+  :is(#lessonList,#real) button:not([aria-current]):hover{background:var(--wash)}
+  #topbar button:hover,.size button:not(.on):hover,.soft:hover,.quiz button:not([aria-disabled]):hover,.row button:not(.danger):hover,.top button:hover{background:#e7e1da}
   .big button:not(.pick):hover{background:#f7f4f0}
   .big .pick:hover,.wait button:hover{background:#f6c768}
   #who label:not(:has(:checked)):hover{background:#e7e1da}
@@ -239,23 +230,21 @@ dt{font-family:var(--head);font-weight:600;max-width:150px}dd{margin:0}
 .flat .focus{outline:4px solid var(--sun);outline-offset:4px;border-radius:12px}
 body:not(.flat) .tag .dealer{display:none}
 
-@media(max-width:1180px){#toHome{width:44px;padding:0;justify-content:center;margin-left:-12px}#toHome b{display:none}#bar>#toHome+*{border:0;margin:0;padding:0}}
+@media(max-width:1180px){#toHome b{display:none}}
 
 /* Tall screens: table above, coach below */
 @media(max-width:860px) and (orientation:portrait),(max-width:599px){
   #topbar #openTeam{display:none}
-  :root{--side:0px}#rail,#tally{display:none}#topbar #openLessons{display:flex}#topbar nav button{padding:0 12px}
   main{display:grid;grid-template:minmax(270px,46%) minmax(0,1fr) auto/minmax(0,1fr)}
   #topbar{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0}
   #table,#coach,#actions{position:relative;inset:auto;width:auto;max-height:none}
   #coach{border-radius:var(--r-lg) var(--r-lg) 0 0;margin-top:-20px;box-shadow:none;z-index:1}
   #scroll{padding:16px 16px 18px;gap:12px}
-  #level{display:none}
   #coach h2{font-size:23px}#advice{gap:12px}
   .tell{padding:10px 14px 11px}.tell b{font-size:20px}
   #actions{height:auto;background:var(--wash);padding:9px 10px calc(14px + env(safe-area-inset-bottom,0px));gap:9px;z-index:1}
   .size{box-shadow:none;align-self:stretch}.size input[type=range]{flex:1}
-  .big{gap:8px}.big button{flex:1 1 auto;font-size:18px;min-height:52px;white-space:nowrap}
+  .big{gap:8px}.big button,.split{flex:1 1 auto}.big button{font-size:18px;min-height:52px;white-space:nowrap}.big .split [data-do=size]{padding:0 12px}
   .title{display:none}
   .wait{box-shadow:none;align-self:stretch;justify-content:space-between}
   dialog{padding:0 18px 20px}.foot{bottom:-20px;margin-bottom:-20px;padding-bottom:16px}#who .tip{display:none}#who .brief{display:block}#ranks div:last-child{--w:27px}
@@ -264,30 +253,29 @@ body:not(.flat) .tag .dealer{display:none}
 }
 /* A phone on its side: moves sit under the coach, the table keeps the full height */
 @media(max-height:520px) and (min-width:600px) and (orientation:landscape){
-  :root{--panel:min(320px,44vw);--side:0px}#rail,#tally{display:none}#topbar #openLessons{display:flex}
+  :root{--panel:min(320px,44vw)}
   #topbar{right:calc(var(--panel) + 8px);padding-top:8px}
   #coach{top:8px;right:max(8px,env(safe-area-inset-right,0px));height:calc(100% - 142px);max-height:none;border-radius:var(--r-md)}
-  #scroll{padding:12px 14px 14px;gap:10px}#level{display:none}
+  #scroll{padding:12px 14px 14px;gap:10px}
   #coach h2{font-size:20px}#advice{gap:10px}.tell{padding:8px 12px 9px}.tell b{font-size:18px}
   #actions{left:auto;right:max(8px,env(safe-area-inset-right,0px));width:var(--panel);bottom:12px;height:112px;gap:8px}
   .size{align-self:stretch}.size button{padding:0 9px}.size input[type=range]{flex:1}
   #who .tip{display:none}#who .brief{display:block}#who{grid-template-columns:1fr 1fr}.foot{padding:8px 4px 14px;gap:6px}.foot button{min-height:46px}
-  .big{gap:7px}.big button{flex:1;font-size:16px;min-height:48px;padding:2px 4px}
+  .big{gap:7px}.big button{flex:1 1 auto;font-size:16px;white-space:nowrap;min-height:48px;padding:2px 4px}
+  .split{flex:1 1 auto}.big .split [data-do=size]{padding:0 9px}
   .wait{font-size:14px;align-self:stretch;justify-content:space-between}
   .flat #table{padding:56px calc(var(--panel) + 24px) 12px 12px}.flat #table::before{inset:80px calc(var(--panel) + 24px) 20px 12px}.flat .face{display:none}
 }
 /* Little room at the top and for bet sizes */
 @media(max-width:599px),(max-height:520px){
-  #topbar nav button span,.title,.size button:first-child:not(:only-of-type),#tally span{display:none!important}
+  #topbar nav button span,.title,.size button:first-child:not(:only-of-type),.split [data-do=size] span{display:none!important}
   #topbar nav button{width:44px;padding:0;justify-content:center}
-  #bar{padding:0 14px}#bar>*+*{margin-left:11px;padding-left:11px}
+  #topbar :is(#bar,nav){padding:0 2px}#topbar #bar button{padding:0 10px}
 }
-@media(max-width:399px){#bar{padding:0 10px}#bar>*+*{margin-left:8px;padding-left:8px}#score,#tally{font-size:14px}#tally{gap:3px}#topbar nav{gap:4px}}
-@media(max-width:379px){#tally{display:none}}
-@media(max-width:380px){#host .habit{display:none}.big button{font-size:16px}#topbar{gap:6px}.tag strong{font-size:14px!important}#pot{font-size:15px!important}}
+@media(max-width:380px){.big button{font-size:16px}#topbar{gap:6px}.tag strong{font-size:14px!important}#pot{font-size:15px!important}}
 /* Little room on the table: moves go on the name tags */
 @media(max-width:860px) and (orientation:portrait),(max-width:599px),(max-height:520px){
-  .long,.habit:not(#host *),.gone{display:none!important}
+  .long,.gone{display:none!important}
   .tag{padding:3px 9px 4px}.tag strong{font-size:15px}.tag small{font-size:13px}
   body:not(.flat) #opps .did{display:none}
   .act{display:block;font-size:13px;font-weight:800;white-space:nowrap}

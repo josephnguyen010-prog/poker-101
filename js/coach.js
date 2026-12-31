@@ -120,7 +120,7 @@ const Coach = (() => {
       if (x <= up) { A.move = 'raise'; A.why = G.raises ? 'Your cards are great. Make the bet even bigger, so they pay more to stay.' : 'Your cards are good, so ask for chips. The others must pay more or give up.'; }
       else if (L.canCheck) { A.move = 'check'; A.why = 'You already paid, so it is free to see the next cards. Never fold when it is free.'; }
       else if (x <= play) { A.move = 'call'; A.why = G.raises ? 'Your cards are good enough to stay, but not good enough to make the bet bigger.' : 'It is cheap, so take a look at the next cards.'; }
-      else { A.move = 'fold'; A.why = G.raises ? 'Someone says they are strong. The top bar is too short, so your cards are not good enough. Save your chips.' : 'The top bar is too short, so your cards are not good enough. Save your chips for a better hand.'; }
+      else { A.move = 'fold'; A.why = G.raises ? 'Someone says they are strong, and your cards are not good enough. Save your chips.' : 'Your cards are not good enough. Save your chips for a better hand.'; }
       return A;
     }
 
@@ -139,8 +139,8 @@ const Coach = (() => {
       A.bars.push({ label: 'How often you need to win', v: needBar(pc(eq), Math.ceil(need * 100), eq >= need), need: true });
       A.to = clamp5(G.currentBet * 3);
       if (eq >= big && L.canRaise) { A.move = 'raise'; A.why = 'You are probably winning by a lot. Make the bet bigger, so they pay you more.'; }
-      else if (eq >= need) { A.move = 'call'; A.why = eq < .5 ? 'The top bar is longer, so this is a good deal. You will still lose a lot of the time. But when you win, you win more than you paid.' : 'The top bar is longer, so this is a good deal.'; }
-      else { A.move = 'fold'; A.why = 'The top bar is shorter, so this is a bad deal. Let it go.'; }
+      else if (eq >= need) { A.move = 'call'; A.why = eq < .5 ? 'The price is small next to what you can win, so this is a good deal. You will still lose a lot of the time. But when you win, you win more than you paid.' : 'You win often enough, so this is a good deal.'; }
+      else { A.move = 'fold'; A.why = 'You do not win often enough to pay this much. Let it go.'; }
     } else {
       const suited = [0, 1, 2, 3].some(s => G.board.filter(c => E.suit(c) === s).length >= 2);
       A.to = clamp5(pot * (suited && !river ? .66 : .5));

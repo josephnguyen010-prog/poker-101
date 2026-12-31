@@ -117,7 +117,7 @@ const Lessons = [
     ] }
   },
   {
-    title: 'Is it a good deal?', about: 'When to pay for one more card', button: 0,
+    bars: true, title: 'Is it a good deal?', about: 'When to pay for one more card', button: 0,
     hands: ['Jh Th', '8c 3d', 'As 8s', '9s 4c'], board: 'Ah 6h 2c 9c 4h',
     bots: { owl: 'ffff', fox: ['c', 'b50', 'b33', 'c'], bear: 'ffff' },
     steps: [
@@ -140,7 +140,7 @@ const Lessons = [
     ] }
   },
   {
-    title: 'Who is fibbing?', about: 'Bluffs, and who makes them', button: 1,
+    bars: true, title: 'Who is fibbing?', about: 'Bluffs, and who makes them', button: 1,
     hands: ['Ac Td', 'Js 5d', '8h 7h', '9c 4h'], board: 'Qs Tc 4d 2c 3d',
     bots: { owl: 'ffff', fox: ['c', 'b50', 'b50', 'b50'], bear: 'ffff' },
     steps: [

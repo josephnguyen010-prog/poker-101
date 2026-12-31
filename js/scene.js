@@ -269,7 +269,7 @@ const Scene = (() => {
     const n = view ? view.G.players.length : 4, pts = [V(-rx, 0, 0), V(rx, 0, 0), ...[-1.6, 1.6].map(x => { const h = HERO(), e = ELEV(); return V(x * h.size, h.y - .72 * h.size * Math.cos(e), h.z + .72 * h.size * Math.sin(e)); })];
     if (host) for (const x of [-.6, .6]) pts.push(V(host.x + x, host.top, host.z));
     for (const s of seats) if (s.g) for (const x of [-.8, .8]) pts.push(V(s.at.x + x, Math.max(2.05, s.top), s.at.z));
-    const y0 = yaw; yaw = 0; let lo = 5, hi = 90, b;
+    const y0 = yaw; yaw = 0; let lo = 9.5, hi = 90, b; // never closer than 9.5, or your own cards fill the view
     const top = 2 * (f.w > 620 && f.h > 380 ? 118 : 58) / f.h, foot = 2 * 8 / f.h, sides = 2 * 6 / f.w;
     const bounds = () => { const o = { l: 9, r: -9, t: -9, b: 9 }, v = V(0, 0, 0); for (const p of pts) { v.copy(p).project(camera); o.l = Math.min(o.l, v.x); o.r = Math.max(o.r, v.x); o.t = Math.max(o.t, v.y); o.b = Math.min(o.b, v.y); } return o; };
     for (let i = 0; i < 26; i++) { const d = (lo + hi) / 2; aim(d); b = bounds(); if (Math.max(-b.l, b.r) <= 1 - sides && b.t - b.b <= 2 - top - foot) hi = d; else lo = d; }
