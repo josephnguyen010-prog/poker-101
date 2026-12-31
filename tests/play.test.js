@@ -1,5 +1,13 @@
 // Plays thousands of hands by computer and checks nothing impossible happens.
 const test = require('node:test'), assert = require('node:assert');
+// Every lesson ends with a few new words and one fair question.
+require('node:test')('each lesson has new words and a question with one right answer and a reason for all', () => {
+  const assert = require('node:assert');
+  for (const l of require('../js/lessons.js')) {
+    assert(l.words.length >= 2 && l.words.length <= 3 && l.words.every(w => w.length === 2 && w.every(Boolean)), l.title);
+    assert(l.quiz.ask.endsWith('?') && l.quiz.answers.length === 3 && l.quiz.answers[l.quiz.right] && l.quiz.answers.every(a => a.length === 2 && a.every(Boolean)), l.title);
+  }
+});
 const E = require('../js/engine.js'), B = require('../js/bots.js'), C = require('../js/coach.js'), L = require('../js/lessons.js');
 const IDS = ['you', 'owl', 'fox', 'bear', 'hare', 'tortoise'];
 const N = +process.env.HANDS || 1500;

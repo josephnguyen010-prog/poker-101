@@ -2,12 +2,12 @@
 
 Learn Texas hold'em by playing it: **[play it here](https://josephnguyen010-prog.github.io/poker-101/)**, or open `index.html` in a browser. There is no account, no install and no real money.
 
-The first eight hands are arranged to teach one idea each, in very small words, and each ends with one rule to remember. After that every hand is random. Before each choice the coach shows what you have, your chance to win, the price and the move it would make. "How much help?" turns that down as you improve. Keys: F fold, C check or call, R bet or raise, N next.
+The first eight hands are arranged to teach one idea each, in very small words, and each ends with one rule to remember, a few new words and a quick question. After that every hand is random. Before each choice the coach shows what you have, your chance to win, the price and the move it would make. "How much help?" turns that down as you improve. Keys: F fold, C check or call, R bet or raise, N next.
 
 - `js/engine.js` the rules: betting, side pots, comparing hands, odds
 - `js/bots.js` the five opponents and their habits (change the numbers in `STYLE`)
 - `js/coach.js` the advice, the grading and the explanations
-- `js/home.js` the home, lessons and puzzle pages
+- `js/home.js` the home, table set-up, lessons and puzzle pages
 - `js/tour.js` the walkthrough of the home page
 - `js/puzzle.js` makes the daily puzzle
 - `img/` the table and dealer pictures on the home page

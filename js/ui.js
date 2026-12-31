@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id), E = Engine;
   const KEY = 'poker-coach-1', START = 1000, LOW = 200;
   const ORDER = ['tortoise', 'owl', 'fox', 'bear', 'hare'], TRIO = ['owl', 'fox', 'bear']; // left to right around the table; the lessons always use the three
-  const fresh = () => ({ v: 2, lesson: 0, step: 0, done: {}, menu: true, level: 'full', team: TRIO, speed: 'slow', stacks: {}, button: 0, G: null, advice: null, verdict: null, log: [], show: false, scored: false, chose: 0, right: 0, hands: 0, net: 0, topped: '', last: '', puz: null, puzzles: 0, toured: false, season: 'auto' });
+  const fresh = () => ({ v: 2, lesson: 0, step: 0, done: {}, menu: true, level: 'full', team: TRIO, speed: 'slow', stacks: {}, button: 0, G: null, advice: null, verdict: null, log: [], show: false, scored: false, after: 0, tried: [], chose: 0, right: 0, hands: 0, net: 0, topped: '', last: '', puz: null, puzzles: 0, toured: false, season: 'auto' });
   let S = fresh(), timer = 0, soon = 0, dealing = false, betTo = 0, drawn = { hand: null, board: 0 };
   let o0 = null; try { const o = o0 = JSON.parse(localStorage.getItem(KEY)); if (o && o.G) S = { ...S, ...o, v: 2 }; if (o && o.G && o.v !== 2) Object.assign(S, { lesson: 0, done: {}, G: null }); } catch {} // the lessons were rewritten: start them again, keep chips and score
   if (o0 && !o0.done && S.lesson < Lessons.length) for (let i = 0; i < S.lesson; i++) S.done[i] = {}; // older saves did not keep a list of finished lessons
@@ -28,7 +28,7 @@
     });
     if (!L) S.button = (S.button + 1) % ids.length;
     S.G = E.newHand({ players, button: L ? L.button : S.button, rig: L ? { hands: L.hands.map(E.cards), board: E.cards(L.board) } : null });
-    Object.assign(S, { step: 0, advice: null, verdict: null, log: [], show: false, scored: false });
+    Object.assign(S, { step: 0, advice: null, verdict: null, log: [], show: false, scored: false, after: 0, tried: [] }); // after: 0 the result, 1 the new words, 2 the question
     drawn = { hand: null, board: 0 };
     go();
   }
@@ -136,11 +136,17 @@
     $('verdict').className = v ? v.g : ''; html($('verdict'), v ? commas(verdict(v)) : '');
     const busy = dealing && !step;
     $('level').hidden = !!step || G.done && !busy;
-    const marks = step ? L.steps.map(() => '') : STREET, at = step ? S.step : G.street;
-    $('street').hidden = marks.length < 2; $('street').setAttribute('aria-label', step ? `Step ${at + 1} of ${marks.length}` : 'Stage of the hand');
+    const wrap = L && G.done && !busy; // the end of a lesson has three parts of its own
+    const marks = step ? L.steps.map(() => '') : wrap ? ['', '', ''] : STREET, at = step ? S.step : wrap ? S.after : G.street;
+    $('street').hidden = marks.length < 2; $('street').setAttribute('aria-label', step || wrap ? `Step ${at + 1} of ${marks.length}` : 'Stage of the hand');
     html($('street'), marks.map((m, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}>${m}</li>`).join(''));
     if (step) h = `<div><h2>${step.title}</h2><p>${step.text}</p></div>`;
     else if (busy) h = G.street || G.done ? `<div><h2>${G.done ? 'Here come the last cards' : G.street === 1 ? 'Here comes the flop' : 'One more card'}</h2><p>${G.done ? 'Now we see who wins.' : G.street === 1 ? 'Three cards that everybody shares.' : 'Everybody shares this one too.'}</p></div>` : '<div><h2>Biscuit is dealing</h2><p>Everybody gets two cards. Only you can see yours.</p></div>';
+    else if (wrap && S.after === 1) h = `<h2>New words</h2><dl class="words">${L.words.map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('')}</dl>`;
+    else if (wrap && S.after === 2) {
+      const { ask, right, answers } = L.quiz, last = S.tried.at(-1), won = last === right;
+      h = `<div><h2>Quick check</h2><p>${ask}</p></div><div class="quiz">${answers.map(([a], i) => { const t = S.tried.includes(i); return `<button type="button" data-answer="${i}" class="${t ? i === right ? 'good' : 'miss' : ''}"${t || won ? ' aria-disabled="true"' : ''}>${a}${t ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK[i === right ? 'good' : 'miss']}"/></svg>` : ''}</button>`; }).join('')}</div>${last === undefined ? '' : `<p class="why ${won ? 'good' : 'miss'}"><b>${won ? 'Yes!' : 'Not quite.'}</b> ${answers[last][1]}${won ? '' : ' Try another one.'}</p>`}`;
+    }
     else if (G.done) {
       const won = G.players[0].stack - G.players[0].start;
       h = `<div>${L ? `<p class="finished">${TICK}Lesson ${S.lesson + 1} done. ${count() < Lessons.length ? `${Lessons.length - count()} to go.` : 'You finished them all!'}</p>` : ''}<h2>${won > 0 ? `You won ${won}` : won < 0 ? `You lost ${-won}` : 'You broke even'}</h2><p>${Coach.explain(G)}</p>${L ? `<p>${L.end}</p><p class="tell"><b>Remember</b>${L.rule}</p>` : ''}${ready() ? '<p>You are getting good at this. Want a little less help? Pick “Facts only” in Settings.</p>' : ''}${S.topped ? `<p>${S.topped}</p>` : ''}</div>
@@ -157,7 +163,9 @@
       const p = G.players[G.toAct];
       h = `<div><h2>${G.players[0].folded ? 'You are out of this one' : p ? `${p.name} is thinking` : 'Next card coming'}</h2><p>${G.players[0].folded ? 'You can still learn. Watch who bets and who gives up.' : p ? Bots.STYLE[p.id].tip : 'Everybody has had a turn.'}</p></div>`;
     }
-    html(box, commas(h)); if (box._h !== before) $('scroll').scrollTop = 0;
+    const kept = document.activeElement?.dataset?.answer;
+    html(box, commas(h)); if (kept) box.querySelector(`[data-answer="${kept}"]`)?.focus({ preventScroll: true });
+    if (box._h !== before) $('scroll').scrollTop = 0;
   }
 
   function drawActions(step) {
@@ -165,6 +173,8 @@
     const key = document.activeElement?.dataset?.do;
     if (step) h = `<div class="big"><button type="button" class="pick" data-do="step">${S.step < L.steps.length - 1 ? 'Next' : 'Play the hand'}</button>${S.lesson === 0 && S.step === 0 ? '<button type="button" data-do="free">I know the basics</button>' : ''}</div>`;
     else if (dealing) h = '<p class="wait">The cards are on their way.</p>';
+    else if (G.done && L && S.after < 2) h = `<div class="big"><button type="button" class="pick" data-do="after">${S.after ? 'Quick check' : 'New words'}</button></div>`;
+    else if (G.done && L && !S.tried.length) h = '<p class="wait">Tap the answer you like.<button type="button" data-do="deal">Skip</button></p>';
     else if (G.done) h = `<div class="big"><button type="button" class="pick" data-do="deal">${!L ? 'Deal the next hand' : lessonAfter < Lessons.length ? 'Next lesson' : 'Play for real'}</button></div>`;
     else if (!A) h = `<p class="wait">${G.players[0].folded ? 'The others are finishing the hand.<button type="button" data-do="skip">Skip to the end</button>' : 'Your turn is coming up.'}</p>`;
     else {
@@ -215,8 +225,8 @@
   }
 
   // ---------- controls ----------
-  const home = Home({ S, save, num, menuCount: count });
-  const at = () => /^#(play|learn|puzzles)$/.exec(location.hash)?.[1] || 'home';
+  const home = Home({ S, save, num, menuCount: count, order: ORDER });
+  const at = () => /^#(play|seats|learn|puzzles)$/.exec(location.hash)?.[1] || 'home';
   function show(page) {
     if (page !== at()) try { location.hash = page === 'home' ? '' : page; } catch {} // so Back works
     if (page === here) return;
@@ -231,8 +241,12 @@
     if (Scene) Scene.pause(!table || !!document.querySelector('dialog:modal'));
   }
   addEventListener('hashchange', () => show(at()));
+  function answer(i) { const { right } = lesson().quiz; if (S.tried.includes(i) || S.tried.includes(right)) return; S.tried.push(i); save(); draw(); $('advice').querySelector('.why').scrollIntoView({ block: 'nearest' }); }
+  // Sit down with the animals you picked: the hand you were in, if it is the same table, or a new one.
+  function sit() { const L = lesson(), stale = S.G.done || S.G.players.slice(1).map(p => p.id).join() !== S.team.join(); show('play'); if (L) DO.free(); else if (stale) newHand(); }
   const DO = {
     step() { S.step++; go(); },
+    after() { S.after++; save(); draw(); },
     free() { S.lesson = Lessons.length; newHand(); },
     deal() { if (lesson()) S.lesson = following(); newHand(); },
     show() { S.show = true; save(); draw(); },
@@ -242,7 +256,9 @@
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'help') Tour.start();
     else if (b.dataset.page) show(b.dataset.page);
-    else if ('real' in b.dataset) { const L = lesson(); show('play'); if (L) DO.free(); }
+    else if ('real' in b.dataset) { const L = lesson(), over = S.G.done; show('play'); if (L) DO.free(); else if (over) newHand(); }
+    else if ('sit' in b.dataset) sit();
+    else if (b.dataset.answer) answer(+b.dataset.answer);
     else if (b.dataset.lesson) startLesson(+b.dataset.lesson);
     else if (b.dataset.do) DO[b.dataset.do]();
     else if (b.dataset.to) setBet(+b.dataset.to);
@@ -253,7 +269,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || here !== 'play' || document.querySelector('dialog:modal')) return;
     const k = e.key.toLowerCase();
     if (k === 'f') choose('fold'); else if (k === 'c') choose('call'); else if (k === 'r') choose('raise');
-    else if (k === 'n') document.querySelector('#actions .pick[data-do=step],#actions .pick[data-do=deal]')?.click();
+    else if (k === 'n') document.querySelector('#actions .pick[data-do=step],#actions .pick[data-do=after],#actions .pick[data-do=deal]')?.click();
   });
   // The lodge follows the real season unless you pick one.
   const dress = () => { if (threeD) Scene.dress(Seasons.pick(S.season)); $('seasonSays').textContent = `Auto follows the real date. Right now it is ${Seasons.now()}.`; };
@@ -278,14 +294,14 @@
   const drawTeam = () => {
     const n = S.team.length, L = lesson(), now = S.G.players.slice(1).map(p => p.id).join(), differs = now !== S.team.join();
     for (const b of boxes) { b.checked = S.team.includes(b.value); b.disabled = b.checked && n === 1; }
-    $('teamNote').textContent = here !== 'play' ? '' : L ? 'The lessons always use Owl, Fox and Bear. You can finish them first, or stop them and play now.' : !differs ? '' : S.G.done ? '' : 'This hand stops, and everyone gets their chips back.';
+    $('teamNote').textContent = L ? 'The lessons always use Owl, Fox and Bear. You can finish them first, or stop them and play now.' : !differs ? '' : S.G.done ? '' : 'This hand stops, and everyone gets their chips back.';
     $('teamNote').hidden = !$('teamNote').textContent;
-    $('teamGo').textContent = here !== 'play' ? `Play against ${n} animal${n > 1 ? 's' : ''}` : L ? `Stop the lessons and play against ${n} animal${n > 1 ? 's' : ''}` : differs ? `Deal with ${n} animal${n > 1 ? 's' : ''}` : 'Keep playing';
+    $('teamGo').textContent = L ? `Stop the lessons and play against ${n} animal${n > 1 ? 's' : ''}` : differs ? `Deal with ${n} animal${n > 1 ? 's' : ''}` : 'Keep playing';
     const more = n < ORDER.length || L ? 'Add animals' : 'Animals'; $('openTeam').lastElementChild.textContent = more; $('openTeam').setAttribute('aria-label', more);
   };
   $('who').addEventListener('change', () => { S.team = boxes.filter(b => b.checked).map(b => b.value); save(); drawTeam(); home.draw(); });
   $('openTeam').onclick = () => { drawTeam(); $('teamDlg').showModal(); $('teamDlg').scrollTop = 0; };
-  $('teamGo').onclick = () => { const L = lesson(), differs = S.G.players.slice(1).map(p => p.id).join() !== S.team.join(); $('teamDlg').close(); show('play'); if (L) DO.free(); else if (differs) newHand(); };
+  $('teamGo').onclick = () => { $('teamDlg').close(); if (lesson() || S.G.players.slice(1).map(p => p.id).join() !== S.team.join()) sit(); };
   $('rules').innerHTML = Lessons.map(l => `<li>${l.rule}</li>`).join('');
   const unarm = () => { armed = false; $('reset').textContent = 'Start over'; $('reset').className = ''; };
   let armed = false;

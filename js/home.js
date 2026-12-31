@@ -1,5 +1,5 @@
 // The pages outside the table: home, lessons and puzzles. Everything here is worked out from the saved state S.
-const Home = ({ S, save, num, menuCount }) => {
+const Home = ({ S, save, num, menuCount, order }) => {
   const E = Engine, $ = id => document.getElementById(id), all = Lessons.length;
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, GO = svg('<path d="M9.500 6l6 6-6 6"/>'), TICK = svg('<path d="M5 12.500l4.500 4.500L19 7.500"/>');
   const chip = (col, on, text) => `<svg class="chip" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="${col}"/><circle cx="32" cy="32" r="26.500" fill="none" stroke="${on}" stroke-width="9" stroke-dasharray="11 16.750"/><circle cx="32" cy="32" r="21" fill="${col}"/><circle cx="32" cy="32" r="18.500" fill="none" stroke="${on}" stroke-width="1.500" opacity=".6"/>${text}</svg>`;
@@ -50,6 +50,32 @@ const Home = ({ S, save, num, menuCount }) => {
     $('puzSay').hidden = !pick;
   }
 
+  // ---------- the table before you sit down ----------
+  // Seats in the same order as at the 3D table, in percent of the felt. The dealer stands between Fox and Bear.
+  const AT = { tortoise: [1.5, 48], owl: [16, 4], fox: [38.500, 0], host: [61.500, 0], bear: [84, 4], hare: [98.500, 48], you: [50, 100] }, FIRST = ['owl', 'fox', 'bear', 'hare', 'tortoise'];
+  const inHand = () => S.lesson >= all && running(), sameTeam = () => S.G.players.slice(1).map(p => p.id).join() === S.team.join();
+  function setTeam(ids) { S.team = order.filter(id => ids.includes(id)); save(); draw(); }
+  function drawSeats() {
+    const map = $('seatMap'), n = S.team.length, mid = inHand(), mine = S.stacks.you ?? 1000, spot = id => `style="left:${AT[id][0]}%;top:${AT[id][1]}%"`;
+    if (!map._h) {
+      html(map, `<div class="rim"></div><dl id="seatFacts"></dl>${order.map(id => `<button type="button" class="chair" data-seat="${id}" ${spot(id)}>${Art.avatar(id)}<i aria-hidden="true"></i><span><b>${Bots.STYLE[id].name}</b><small>${Bots.STYLE[id].habit}</small></span></button>`).join('')}
+        <div class="chair host" ${spot('host')}><img src="img/dealer.webp" width="192" height="192" alt=""><span><b>Biscuit</b><small>The dealer</small></span></div><div class="chair me" ${spot('you')}>${Art.avatar('you')}<span><b>You</b></span></div>`);
+      html($('seatCount'), `<h2 id="countT">How many players?</h2><div>${[2, 3, 4, 5, 6].map(k => `<button type="button" data-count="${k}" aria-label="${k} players"></button>`).join('')}</div>`);
+    }
+    for (const b of map.querySelectorAll('[data-seat]')) { const on = S.team.includes(b.dataset.seat); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+    html($('seatFacts'), `<div><dt>Blinds</dt><dd>5 and 10</dd></div><div><dt>Your chips</dt><dd>${num(mid ? S.G.players[0].stack : mine < 200 ? 1000 : mine)}</dd></div>`);
+    for (const b of $('seatCount').querySelectorAll('button')) { const k = +b.dataset.count, on = k === n + 1; html(b, on ? chip('#f0b64a', '#2a2420', word(k, '#2a2420')) : chip('#4a3b30', '#8d7b6b', word(k, '#f8f1e8'))); b.setAttribute('aria-pressed', on); }
+    html($('seatSay'), mid && !sameTeam() ? 'You are in the middle of a hand. It will stop, and everybody gets their chips back.' : `With luck alone, you would win 1 hand in ${n + 1}. ${n === 1 ? 'Playing one animal is quick.' : n < 4 ? 'This is a good size for learning.' : 'With this many players, wait for good cards.'}`);
+    html($('seatGo'), `<button type="button" class="gold" data-sit>${mid && sameTeam() ? 'Keep playing' : 'Deal me in'}</button>${S.lesson < all && running() ? `<button type="button" class="light" data-page="play">Back to lesson ${S.lesson + 1}</button>` : ''}`);
+  }
+  function seat(id) {
+    if (!S.team.includes(id)) return setTeam([...S.team, id]);
+    if (S.team.length > 1) return setTeam(S.team.filter(x => x !== id));
+    $('seatSay')._h = ''; html($('seatSay'), `${Bots.STYLE[id].name} has to stay. You need somebody to play with.`);
+  }
+  // A number fills the empty seats, or empties the last ones.
+  function count(k) { const ids = [...S.team]; for (const id of FIRST) if (ids.length < k - 1 && !ids.includes(id)) ids.push(id); for (const id of [...FIRST].reverse()) if (ids.length > k - 1 && ids.includes(id)) ids.splice(ids.indexOf(id), 1); setTeam(ids); }
+
   // ---------- lessons ----------
   function drawLearn() {
     const n = menuCount(), at = next();
@@ -61,7 +87,7 @@ const Home = ({ S, save, num, menuCount }) => {
   function drawHome() {
     const hour = new Date().getHours(), at = next(), n = menuCount(), team = S.team.map(id => Bots.STYLE[id].name), { G, A } = spot(), solved = S.puz.first, mid = S.lesson >= all && running(), mine = S.stacks.you ?? 1000;
     html($('playCard'), `<div><h1 id="hello">${hour < 5 || hour >= 18 ? 'Good evening!' : hour < 12 ? 'Good morning!' : 'Good afternoon!'}</h1><p>${names(team)} ${team.length > 1 ? 'are' : 'is'} at the table. You have ${num(mid ? S.G.players[0].stack : mine < 200 ? 1000 : mine)} chips.</p>
-      <div class="two-up"><button type="button" class="gold" data-real>${mid ? 'Keep playing' : 'Deal me in'}</button><button type="button" class="light" data-open="openTeam">${S.team.length < 5 ? 'Add animals' : 'Animals'}</button></div><button type="button" id="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.400 9.500a2.700 2.700 0 1 1 3.900 2.400c-.8.4-1.300 1-1.300 1.900M12 16.800v.1"/></svg>New here? Show me around</button></div><img src="img/table-${Seasons.pick(S.season)}.webp" width="1400" height="663" alt="The card table: Owl, Fox and Bear hold their cards while Biscuit the dealer, a beagle in a bow tie, waits by the fire.">`);
+      <div class="two-up"><button type="button" class="gold" data-real>${mid ? 'Keep playing' : 'Deal me in'}</button><button type="button" class="light" data-page="seats">Set up table</button></div><button type="button" id="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.400 9.500a2.700 2.700 0 1 1 3.900 2.400c-.8.4-1.300 1-1.300 1.900M12 16.800v.1"/></svg>New here? Show me around</button></div><img src="img/table-${Seasons.pick(S.season)}.webp" width="1400" height="663" alt="The card table: Owl, Fox and Bear hold their cards while Biscuit the dealer, a beagle in a bow tie, waits by the fire.">`);
     // The dealer teaches. Every lesson is a chip on the way.
     const say = !n && !running() ? 'I am the dealer. Is this your first time? I will show you how to play.' : at < 0 ? 'You know all my lessons. Well done!' : `${n} of ${all} done. Next is “${Lessons[at].title}”`;
     html($('trail'), `<header><img src="img/dealer.webp" width="192" height="192" alt=""><div><h2>Lessons with Biscuit</h2><p>${say}</p></div>${at < 0 ? '<button type="button" class="wide" data-page="learn">See the lessons</button>' : `<button type="button" class="gold" data-lesson="${at}">${at === S.lesson && running() ? 'Keep going' : `Start lesson ${at + 1}`}</button>`}</header>
@@ -73,13 +99,14 @@ const Home = ({ S, save, num, menuCount }) => {
       ${bar(up ? (r - from) / (up[1] - from) * 100 : 100, 'Progress to the next chip')}<p class="ends">${up ? `${num(up[1] - r)} more for the ${up[0].toLowerCase()}` : 'This is the top chip. Well played!'}</p>${S.last ? `<p class="ends"><span>Last hand: ${S.last[0].toLowerCase() + S.last.slice(1)}</span></p>` : ''}`);
   }
 
-  const views = { home: drawHome, learn: drawLearn, puzzles: drawPuzzle };
+  const views = { home: drawHome, seats: drawSeats, learn: drawLearn, puzzles: drawPuzzle };
   let at = 'home';
   function draw(page = at) { at = page; views[at]?.(); }
   $('home').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.puz) answer(b.dataset.puz);
     if ('more' in b.dataset && spot() && S.puz.pick) { S.puz.n++; S.puz.pick = null; save(); if (at === 'puzzles') { draw(); $('pages').scrollTop = 0; $('puzAsk').querySelector('button').focus({ preventScroll: true }); } }
+    if (b.dataset.seat) seat(b.dataset.seat); else if (b.dataset.count) count(+b.dataset.count);
     if (b.dataset.open) $(b.dataset.open).click();
   });
   return { draw };
