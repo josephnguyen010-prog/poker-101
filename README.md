@@ -10,7 +10,7 @@ The first eight hands are arranged to teach one idea each, in very small words, 
 - `js/home.js` the home, table set-up, lessons and puzzle pages
 - `js/tour.js` the walkthrough of the home page
 - `js/puzzle.js` makes the daily puzzle
-- `img/` the table and dealer pictures on the home page
+- `img/` the table pictures on the home page, and a profile picture of everybody; `tools/portraits.js` takes those from the 3D characters
 - `js/lessons.js` the eight lessons (the lessons menu and its progress are in `js/ui.js`)
 - `js/sculpt.js` joins simple blobs into one flat-sided, low-poly body, used for the animals and your hands
 - `js/seasons.js` winter, spring, summer and fall: colours, the view outside, and the things in the room that change
