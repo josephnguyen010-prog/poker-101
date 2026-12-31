@@ -3,7 +3,7 @@ const Tour = (() => {
   const $ = id => document.getElementById(id), box = $('tour'), hole = $('tourHole'), card = $('tourCard');
   const STEPS = [
     { title: 'Hi! I am Biscuit.', text: 'I am the dealer, so I hand out the cards. Let me show you around. It is quick.', next: 'Show me', skip: 'Skip' },
-    { at: '#playCard .two-up', title: 'Play a hand here', text: 'Press the yellow button to sit down with the animals. The white one changes who you play. The chips are only pretend.' },
+    { at: '#playCard .two-up', title: 'Play a hand here', text: 'Press the yellow button to sit down with the animals. The white one changes who you play. The chips are only pretend.', fresh: 'Never played? Press the yellow button, and I will teach you from the start. The white one takes you straight to a game. The chips are only pretend.' },
     { at: '#trail', small: '#trail header', title: 'Learn here', text: 'There are eight short lessons. The gold chip is your next one. It turns green when you finish it.' },
     { at: '#puzCard', small: '#puzCard button', title: 'A new puzzle every day', text: 'You see one hand and pick a move. Then I tell you which move is best, and why.' },
     { at: '#levelCard', title: 'This is your level', text: 'Every good choice fills the bar. When it is full, you get the next chip. Losing a hand never takes it away.' },
@@ -30,7 +30,7 @@ const Tour = (() => {
   }
   function draw() {
     const s = STEPS[n], start = document.querySelector('#trail header button');
-    $('tourText').innerHTML = `<h2 id="tourT">${s.title}</h2><p>${s.text}</p>`;
+    $('tourText').innerHTML = `<h2 id="tourT">${s.title}</h2><p>${s.fresh && document.querySelector('#playCard [data-lesson]') ? s.fresh : s.text}</p>`;
     $('tourDots').innerHTML = STEPS.map((_, i) => `<i class="${i === n ? 'now' : i < n ? 'done' : ''}"></i>`).join(''); $('tourDots').setAttribute('aria-label', `Step ${n + 1} of ${STEPS.length}`);
     $('tourBtns').innerHTML = `<button type="button" data-tour="${s.last ? 'end' : n ? 'back' : 'end'}">${s.last ? 'Look around' : n ? 'Back' : s.skip}</button><button type="button" class="pick" data-tour="${s.last ? 'start' : 'next'}">${s.last ? start.textContent : s.next || 'Next'}</button>`;
     place(); $('tourBtns').querySelector('.pick').focus({ preventScroll: true });

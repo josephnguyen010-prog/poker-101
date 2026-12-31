@@ -8,17 +8,18 @@ const Lessons = [
     hands: ['Ah Kc', '9c 4d', 'Jc 6s', '9d 8d'], board: 'Kd 8s 3h 5c 2s',
     bots: { owl: 'ffff', fox: 'ffff', bear: 'cccc' },
     steps: [
+      { at: 'pot', title: 'What are we trying to do?', text: 'Win the chips in the middle. That pile is called the pot. You can win it in two ways: have the best cards at the end, or be the only one who did not give up. The chips are only pretend.' },
       { at: 'hero', title: 'These two cards are yours', text: 'Only you can see them. Owl, Fox and Bear have two secret cards each, too.' },
-      { at: 'hero', title: 'Are they good cards?', text: 'Ask three things:', checks: true, then: 'A pair, or two high cards? Play. Only the last one? Play if it is cheap. All no? Fold. Ace and king are the two highest cards, so this is a great start!' },
-      { at: 'board', title: 'These cards are for everyone', text: 'Five cards will go here. Everybody shares them. You mix them with your two cards and use the best five.' },
-      { at: 'pot', title: 'This is the prize', text: 'The chips in the middle are called the pot. The winner takes them all. Two players must put in a few chips to start. Those are called blinds. This time Owl paid 5 and Fox paid 10.' },
-      { at: 'hero', title: 'You can win in two ways', text: 'One: have the best cards at the end. Two: bet, and everyone else gives up. I will help you every time. You press the button.' }
+      { at: 'board', title: 'These cards are for everyone', text: 'Five cards will go here, a few at a time. Everybody shares them. You mix them with your two cards and use the best five.' },
+      { at: 'pot', title: 'Why are there chips already?', text: 'Two players must pay a little before the cards come, so there is something to win. Those are called blinds. This time Owl paid 5 and Fox paid 10. Everybody gets a turn at this, so some hands it will be you.' },
+      { at: 'pot', title: 'Taking turns', text: 'We go around the table. On your turn you pay to stay in, ask for more, or give up. When everyone who is left has paid the same, the next shared cards come. One whole round like this is called a hand.' },
+      { at: 'hero', title: 'Are they good cards?', text: 'High cards go 10, jack, queen, king, ace. A suit is the shape on the card, like hearts. Now ask three things:', checks: true, then: 'A pair, or two high cards? Play. Only the last one? Maybe, if you choose late and nobody raised. All no? Fold. Ace and king are the two highest cards, so this is a great start!' }
     ],
     notes: [
-      'You have three choices. Fold means give up. Call means pay the same as the others. Raise means pay more, so they have to pay more too.',
-      'Three shared cards came out. This is called the flop. Look: your king has a friend on the table! Two the same is a pair. With no ace or king here, you would still have nothing, and a big bet would be a good time to fold.',
-      'One more shared card. This is called the turn. Now everyone can bet again.',
-      'The last shared card. This is called the river. After this, everyone still playing shows their cards.'
+      'Now it is your turn. Every button says what it does. I tell you what I would do, but you choose.',
+      'Three shared cards came out: the flop. Your king found a friend! It is the biggest pair here, so it is called top pair. Now ask new questions:',
+      'One more shared card. This is called the turn. Now everyone can bet again. If no ace or king had come, you would still have nothing, and you could fold to a big bet.',
+      'The last shared card. This is called the river. After this, everyone still playing shows their cards, and the best five win.'
     ],
     end: 'You just played a whole hand. It always goes the same way: your two cards, three shared cards, one more, one more, then show.',
     rule: 'Two cards are yours. Five are for everyone. The best five win.',
@@ -100,12 +101,12 @@ const Lessons = [
     bots: { owl: 'ffff', fox: 'ffff', bear: 'cccc' },
     steps: [
       { at: 'hero', title: 'Strong cards should earn chips', text: 'If you have a good hand and stay quiet, you win a tiny pot. If you bet, players with weaker hands may pay you.' },
-      { at: 'pot', title: 'How much should you bet?', text: 'About half of the pot is a good size. Too small, and it is cheap for them to get lucky. Too big, and everyone runs away. The “Half pot” button does it for you.' }
+      { at: 'pot', title: 'How much should you bet?', text: 'About half of the pot is a good size. Too small, and it is cheap for them to get lucky. Too big, and everyone runs away. Press the small button beside Bet, then “Half pot”.' }
     ],
     notes: [
-      'An ace and a queen are both big cards. Raise now, so the others pay to play with you.',
+      'An ace and a queen are both big cards. Raise now, so the others pay to play with you. Before the flop, 30 or 40 is a normal raise, and 100 is a lot.',
       'Your queen has a friend, and no card on the table is bigger. That is called top pair. Bear loves to call, so bet!',
-      'Bear is still here. Bear pays with all kinds of hands. Keep asking.',
+      'Bear is still here, and pays with all kinds of hands. Keep asking. I bet a bit more than half now. Two spades are on the table, so a flush could be coming, and that should cost more.',
       'Last chance to earn chips. Would Bear pay with a worse hand? Yes. So bet once more.'
     ],
     end: 'Bear only had a small pair, but Bear hates to fold. Betting your good hands against players like Bear is how you win the most chips.',
@@ -131,8 +132,8 @@ const Lessons = [
       'No heart this time, and only one card is left. So your top bar got shorter. Fox made a small bet, so the bottom bar is short too. Look again.',
       'A heart! Now you have your flush. It was a draw, and now it is a strong hand. Ask for chips.'
     ],
-    end: 'You will not get your card every time. With four hearts after the flop, it comes about 1 time in 3. That is fine. If you only pay when the deal is good, you win chips in the end.',
-    rule: 'Top bar longer than the bottom bar? Pay. Shorter? Fold.',
+    end: 'You will not get your card every time. With four hearts and two cards still to come, it works about 1 time in 3. With one card to come, about 1 time in 5. That is fine. If you only pay when the deal is good, you win chips in the end. In a real hand, press “Show me why” to see the two bars.',
+    rule: 'Look at the two bars (press “Show me why”). Top bar longer? Pay. Shorter? Fold.',
     words: [['Draw', 'A hand that needs one more card to be great.'], ['Pot odds', 'The price you pay, next to the prize you can win. They tell you if the deal is good.']],
     quiz: { ask: 'You have four hearts, and one card is still to come. When do you pay?', right: 2, answers: [
       ['Never. I have nothing yet', 'A heart comes about 1 time in 5. If the price is small, it is worth waiting for.'],

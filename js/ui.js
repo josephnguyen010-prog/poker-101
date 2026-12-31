@@ -127,7 +127,7 @@
   }
 
   const bars = A => A.bars.length ? `<div class="bars">${A.bars.map(b => `<div class="bar ${b.need ? 'need' : ''}"><span>${b.label}<b>${b.v}%</b></span><i style="--v:${b.v}%"></i></div>`).join('')}</div>` : '';
-  const asks = hole => `<ul class="checks">${Coach.checks(hole).map(c => `<li class="${c.yes ? 'yes' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK[c.yes ? 'good' : 'ok']}"/></svg><span>${c.ask}</span><b>${c.say}</b></li>`).join('')}</ul>`;
+  const asks = (G, A) => { const more = A && Coach.bridge(G, A); return `<ul class="checks">${Coach.checks(G.players[0].cards, G.board).map(c => `<li class="${c.yes ? 'yes' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK[c.yes ? 'good' : 'ok']}"/></svg><span>${c.ask}</span><b>${c.say}</b></li>`).join('')}</ul>${more ? `<p>${more}</p>` : ''}`; };
   const HEAD = { good: 'Good choice.', ok: 'That was okay.', miss: 'There was a better move.' };
   const MARK = { good: 'M6 12.500l4 4 8-9', ok: 'M6 12h12', miss: 'M7 7l10 10M17 7L7 17' };
   // The reason is left out when the coach had already given it before the move.
@@ -143,7 +143,7 @@
     const marks = step ? L.steps.map(() => '') : wrap ? ['', '', ''] : STREET, at = step ? S.step : wrap ? S.after : G.street;
     $('street').hidden = marks.length < 2; $('street').setAttribute('aria-label', step || wrap ? `Step ${at + 1} of ${marks.length}` : 'Stage of the hand');
     html($('street'), marks.map((m, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}>${m}</li>`).join(''));
-    if (step) h = `<div><h2>${step.title}</h2><p>${step.text}</p>${step.checks ? `${asks(G.players[0].cards)}<p>${step.then}</p>` : ''}</div>`;
+    if (step) h = `<div><h2>${step.title}</h2><p>${step.text}</p>${step.checks ? `${asks(G)}<p>${step.then}</p>` : ''}</div>`;
     else if (busy) h = G.street || G.done ? `<div><h2>${G.done ? 'Here come the last cards' : G.street === 1 ? 'Here comes the flop' : 'One more card'}</h2><p>${G.done ? 'Now we see who wins.' : G.street === 1 ? 'Three cards that everybody shares.' : 'Everybody shares this one too.'}</p></div>` : '<div><h2>Biscuit is dealing</h2><p>Everybody gets two cards. Only you can see yours.</p></div>';
     else if (wrap && S.after === 1) h = `<h2>New words</h2><dl class="words">${L.words.map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('')}</dl>`;
     else if (wrap && S.after === 2) {
@@ -152,7 +152,7 @@
     }
     else if (G.done) {
       const won = G.players[0].stack - G.players[0].start;
-      h = `<div>${L ? `<p class="finished">${TICK}Lesson ${S.lesson + 1} done. ${count() < Lessons.length ? `${Lessons.length - count()} to go.` : 'You finished them all!'}</p>` : ''}<h2>${won > 0 ? `You won ${won}` : won < 0 ? `You lost ${-won}` : 'You broke even'}</h2><p>${Coach.explain(G)}</p>${L ? `<p>${L.end}</p><p class="tell"><b>Remember</b>${L.rule}</p>` : ''}${growing() ? `<p class="tell"><b>Ready for a bigger table?</b>You have played ${S.real} hands. Hare and Tortoise want to join! With five animals somebody has good cards more often, so be more picky.</p>` : ''}${ready() ? '<p>You are getting good at this. Want a little less help? Pick “Facts only” in Settings.</p>' : ''}${S.topped ? `<p>${S.topped}</p>` : ''}</div>
+      h = `<div>${L ? `<p class="finished">${TICK}Lesson ${S.lesson + 1} done. ${count() < Lessons.length ? `${Lessons.length - count()} to go.` : 'You finished them all!'}</p>` : ''}<h2>${won > 0 ? `You won ${won}` : won < 0 ? `You lost ${-won}` : 'You broke even'}</h2><p>${Coach.explain(G)}</p>${L ? `<p>${L.end}</p><p class="tell"><b>Remember</b>${L.rule}</p>` : ''}${growing() ? `<p class="tell"><b>Ready for a bigger table?</b>You have played ${S.real} hands. Hare and Tortoise want to join! Hare raises with almost anything. Tortoise is quiet, so watch out when it raises. With five animals somebody has good cards more often, so be more picky.</p>` : ''}${ready() ? '<p>You are getting good at this. Want a little less help? Pick “Facts only” in Settings.</p>' : ''}${S.topped ? `<p>${S.topped}</p>` : ''}</div>
       <ul class="recap">${S.log.map(x => `<li class="${x.g}">${verdict(x, ON[x.street])}</li>`).join('')}</ul>
       <p class="note">Cards are partly luck, so look at your choices, not your chips. So far, ${S.right} of ${S.chose} were good or okay.</p>`;
     } else if (A) {
@@ -160,8 +160,8 @@
       h = `<h2>${S.level === 'off' ? 'Your turn. What do you do?' : `You have ${A.short}`}</h2>`;
       if (S.level === 'off') h += '<p>You choose first. Then I will tell you what I think.</p>';
       else { // the move and one reason; the numbers wait behind a button, except when they are the help you asked for or what the lesson is about
-        // Before the flop: are these two cards good? Shown by itself for your first real hands, and later with the numbers.
-        const early = !L && G.street === 0 && S.real < 5, three = G.street === 0 ? asks(G.players[0].cards) : '', facts = (early ? '' : three) + bars(A) + `<div class="facts">${A.facts.map(f => `<p>${f}</p>`).join('')}</div>`;
+        // Are your cards good? Shown by itself for your first real hands and on the flop of every lesson, and otherwise with the numbers.
+        const early = L ? G.street === 1 : S.real < 5, three = asks(G, A), facts = (early ? '' : three) + bars(A) + `<div class="facts">${A.facts.map(f => `<p>${f}</p>`).join('')}</div>`;
         if (S.level === 'full' || S.show) h += `<div class="tell"><b>I would ${moveName(A).toLowerCase()}</b>${A.why}</div>`;
         if (note) h += `<p>${note}</p>`;
         if (early) h += three;
@@ -180,6 +180,8 @@
     if (box._h !== before) $('scroll').scrollTop = 0;
   }
 
+  // In the lessons and your first real hands, every button says what it does.
+  const means = t => lesson() || S.real < 5 ? `<small>${t}</small>` : '';
   function drawActions(step) {
     const G = S.G, A = S.advice, L = lesson(), lessonAfter = following(); let h;
     const key = document.activeElement?.dataset?.do;
@@ -197,7 +199,7 @@
       const r5 = x => Math.max(l.min, Math.min(l.max, Math.round(x / 5) * 5)), base = G.currentBet;
       const sizes = [['Smallest', l.min], ['Half pot', r5(base + pot / 2)], ['Full pot', r5(base + pot)], ['All in', l.max]].filter((s, i, a) => i === 0 || s[1] > a[i - 1][1]);
       h = (l.canRaise && sizing ? `<div class="size">${sizes.map(([n, to]) => `<button type="button" data-to="${to}" class="${to === betTo ? 'on' : ''}">${n}</button>`).join('')}<input id="betSize" type="range" min="${l.min}" max="${l.max}" step="1" value="${betTo}" aria-label="Bet size" aria-valuetext="${num(betTo)} chips" style="--v:${share(l)}%"></div>` : '') +
-        `<div class="big">${l.canCheck ? '' : `<button type="button" data-do="fold" class="${tip === 'fold' ? 'pick' : ''}">Fold</button>`}<button type="button" data-do="call" class="${tip === 'call' || tip === 'check' ? 'pick' : ''}">${l.canCheck ? 'Check' : `Call ${num(l.toCall)}`}</button>${l.canRaise ? `<span class="split"><button type="button" data-do="raise" id="raiseBtn" class="${tip === 'raise' ? 'pick' : ''}">${raiseText(l)}</button>${sizes.length > 1 ? `<button type="button" data-do="size" class="${tip === 'raise' ? 'pick' : ''}" aria-expanded="${sizing}" aria-label="Change how much"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg><span>Change</span></button>` : ''}</span>` : ''}</div>`;
+        `<div class="big">${l.canCheck ? '' : `<button type="button" data-do="fold" class="${tip === 'fold' ? 'pick' : ''}">Fold${means('Give up')}</button>`}<button type="button" data-do="call" class="${tip === 'call' || tip === 'check' ? 'pick' : ''}">${l.canCheck ? `Check${means('Stay for free')}` : `Call ${num(l.toCall)}${means('Pay to stay')}`}</button>${l.canRaise ? `<span class="split"><button type="button" data-do="raise" id="raiseBtn" class="${tip === 'raise' ? 'pick' : ''}"><span>${raiseText(l)}</span>${means(l.isBet ? 'Ask for chips' : 'Ask for more')}</button>${sizes.length > 1 ? `<button type="button" data-do="size" class="${tip === 'raise' ? 'pick' : ''}" aria-expanded="${sizing}" aria-label="Change how much"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg><span>Change</span></button>` : ''}</span>` : ''}</div>`;
     }
     html($('actions'), h);
     if (key && document.activeElement === document.body) (key === 'size' && $('actions').querySelector('[data-do=size]') || $('actions').querySelector('.pick') || $('actions').querySelector('.big button'))?.focus({ preventScroll: true });
@@ -231,7 +233,7 @@
   const share = l => l.max > l.min ? Math.round((betTo - l.min) / (l.max - l.min) * 100) : 100;
   function setBet(v) {
     const l = E.legal(S.G); betTo = Math.max(l.min, Math.min(l.max, v >= l.max ? l.max : Math.round(v / 5) * 5));
-    $('betSize').value = betTo; $('betSize').style.setProperty('--v', share(l) + '%'); $('betSize').setAttribute('aria-valuetext', `${num(betTo)} chips`); $('raiseBtn').textContent = raiseText(l);
+    $('betSize').value = betTo; $('betSize').style.setProperty('--v', share(l) + '%'); $('betSize').setAttribute('aria-valuetext', `${num(betTo)} chips`); $('raiseBtn').firstElementChild.textContent = raiseText(l);
     for (const b of document.querySelectorAll('[data-to]')) b.classList.toggle('on', +b.dataset.to === betTo);
     $('actions')._h = '';
   }
@@ -317,6 +319,8 @@
   $('who').addEventListener('change', () => { S.team = boxes.filter(b => b.checked).map(b => b.value); S.asked = true; save(); drawTeam(); home.draw(); });
   $('openTeam').onclick = () => { drawTeam(); $('teamDlg').showModal(); $('teamDlg').scrollTop = 0; };
   $('teamGo').onclick = () => { $('teamDlg').close(); if (lesson() || S.G.players.slice(1).map(p => p.id).join() !== S.team.join()) sit(); };
+  // The word list also gets every word from the lessons, in the order of the alphabet.
+  { const dl = $('words'), all = new Map([...dl.querySelectorAll('dt')].map(d => [d.textContent, d.nextElementSibling.innerHTML])); for (const l of Lessons) for (const [w, t] of l.words) if (!all.has(w)) all.set(w, t); dl.innerHTML = [...all].sort((a, b) => a[0].localeCompare(b[0])).map(([w, t]) => `<dt>${w}</dt><dd>${t}</dd>`).join(''); }
   $('rules').innerHTML = Lessons.map(l => `<li>${l.rule}</li>`).join('');
   const unarm = () => { armed = false; $('reset').textContent = 'Start over'; $('reset').className = ''; };
   let armed = false;

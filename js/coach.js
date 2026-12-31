@@ -62,14 +62,41 @@ const Coach = (() => {
     return out;
   }
 
-  // Three questions that tell you if your two cards are good, answered for the cards you have.
-  function checks(hole) {
-    const [hi, lo] = hole.map(E.rank).sort((a, b) => b - a), pair = hi === lo, high = lo >= 8, suited = E.suit(hole[0]) === E.suit(hole[1]), near = hi - lo === 1;
-    return [
-      { ask: 'Are they a pair?', yes: pair, say: pair ? `Yes, two ${E.MANY[hi]}` : 'No' },
-      { ask: 'Are both 10 or higher?', yes: high, say: high ? 'Yes' : hi >= 8 ? 'Only one' : 'No' },
-      { ask: 'Same suit, or next to each other?', yes: suited || near, say: suited && near ? 'Yes, both' : suited ? 'Yes, same suit' : near ? 'Yes, next to each other' : 'No' }
+  // Three questions that tell you if your cards are good, answered for the cards you have. They change once there are shared cards.
+  function checks(hole, board = []) {
+    const [hi, lo] = hole.map(E.rank).sort((a, b) => b - a), pair = hi === lo;
+    if (!board.length) {
+      const high = lo >= 8, suited = E.suit(hole[0]) === E.suit(hole[1]), near = hi - lo === 1;
+      return [
+        { ask: 'Are they a pair?', yes: pair, say: pair ? `Yes, two ${E.MANY[hi]}` : 'No' },
+        { ask: 'Are both 10 or higher?', yes: high, say: high ? 'Yes' : hi >= 8 ? 'Only one' : 'No' },
+        { ask: 'Same suit, or next to each other?', yes: suited || near, say: suited && near ? 'Yes, both' : suited ? 'Yes, same suit' : near ? 'Yes, next to each other' : 'No' }
+      ];
+    }
+    const r = read(hole, board), ranks = board.map(E.rank), top = Math.max(...ranks), c = r.cat, on = E.score(board);
+    const mine = hole.map(E.rank).filter(x => pair || ranks.includes(x)), best = Math.max(-1, ...mine); // the cards of yours that found a friend
+    const own = c >= 3 ? E.score([...hole, ...board]) !== on && !(c === 3 && E.cat(on) === 3) : best >= 0;
+    const big = own && (c >= 3 || best >= top || new Set(mine).size === 2);
+    const list = [
+      { ask: 'A pair or better, with your own cards?', yes: own, say: own ? 'Yes' : c ? 'No, everybody has it' : 'No' },
+      { ask: 'Is it the biggest pair here, or better?', yes: big, say: big ? 'Yes' : own ? 'No, bigger ones are possible' : 'No' }
     ];
+    if (board.length < 5 && !(c >= 4 && own)) { const good = ['flush', 'open', 'both'].includes(r.draw); list.push({ ask: 'Can one more card make it great?', yes: good, say: good ? 'Yes' : r.draw ? 'Only a small chance' : 'No' }); }
+    return list;
+  }
+  // What the questions alone would tell you: play, maybe or no.
+  const verdictOf = (q, pre) => pre ? q[0].yes || q[1].yes ? 'play' : q[2].yes ? 'maybe' : 'no' : q[1].yes ? 'play' : q.some(x => x.yes) ? 'maybe' : 'no';
+  // When the coach says something else than the questions do, this says why.
+  function bridge(G, A) {
+    const me = G.players[0], q = checks(me.cards, G.board), v = verdictOf(q, !G.street), who = G.raises > 0 && G.lastRaiser > 0 ? G.players[G.lastRaiser] : null, n = E.live(G).length - 1;
+    if (A.pre) {
+      if (A.move === 'fold') return v === 'no' ? '' : who ? `${v === 'play' ? 'These are good cards, but' : 'One small yes is not enough now, because'} ${who.name} raised. When someone raises, you need even better ones.` : v === 'play' ? 'These are the smallest of the high cards, and many players still choose after you. Later in line, I would play them.' : A.behind > 2 ? 'One small yes is not enough this early. Play cards like these when you choose late and nobody raised.' : 'One small yes is not enough here, because the cards are too small.';
+      if (v !== 'no' || A.move === 'check') return '';
+      return who ? `Not one yes, but ${G.bbSeat === 0 ? 'you already paid the big blind, so staying is cheap' : `${who.name} raises with many kinds of cards, so yours are just good enough`}.` : `Not one yes, but ${G.players.length === 2 ? 'there are only two of you' : A.behind < 2 ? 'almost nobody chooses after you' : 'few players choose after you'}, so okay cards are enough.`;
+    }
+    if (v === 'play') return A.move === 'fold' ? `It is a good hand, but ${who ? who.name : 'someone'} is acting very strong, and the price is high. You are probably beaten.` : A.move === 'check' ? `It is a good hand, but ${n > 1 ? 'with this many players' : 'on this table'} somebody may well have a better one.` : '';
+    if (v === 'maybe') return A.move === 'raise' ? `It is not the very best, but ${n === 1 ? 'only one player is against you, and' : ''} you are still ahead most of the time.`.replace('  ', ' ') : '';
+    return A.move === 'raise' ? 'You have no pair of your own, but your cards are high, and the others probably have even less.' : A.move === 'call' ? `You have no pair of your own, but staying is cheap${who && ['fox', 'hare'].includes(who.id) ? `, and ${who.name} often bets with nothing` : ' next to what you can win'}.` : '';
   }
 
   // Which hands a player could have, judging by habit and by what they have done.
@@ -119,7 +146,7 @@ const Coach = (() => {
         if (big > 35) { play = Math.min(play, .04); up = .02; }
       }
       if (!L.canRaise) up = 0;
-      Object.assign(A, { x, play, up, pre: true });
+      Object.assign(A, { x, play, up, behind, pre: true });
       A.to = clamp5(G.raises ? G.currentBet * 3 : G.bb * (3 + limpers));
       const better = pc(1 - x);
       A.facts.push(x < .05 ? 'Wow! These are some of the best two cards you can get.' : x < .15 ? 'These are strong cards to start with.' : x < .35 ? 'These cards are okay to start with.' : x < .6 ? 'These cards are a bit weak.' : 'These cards are weak.');
@@ -130,7 +157,7 @@ const Coach = (() => {
       if (!L.canCheck) A.bars = [{ label: 'How good your cards are', v: Math.max(1, better) }, { label: G.raises ? 'How good they must be to pay' : 'How good they must be to play', v: needBar(better, pc(1 - Math.max(play, up)), x <= Math.max(play, up)), need: true }];
       else A.bars = [{ label: 'How good your cards are', v: Math.max(1, better) }];
       if (x <= up) { A.move = 'raise'; A.why = G.raises ? 'Your cards are great. Make the bet even bigger, so they pay more to stay.' : 'Your cards are good, so ask for chips. The others must pay more or give up.'; }
-      else if (L.canCheck) { A.move = 'check'; A.why = 'You already paid, so it is free to see the next cards. Never fold when it is free.'; }
+      else if (L.canCheck) { A.move = 'check'; A.why = 'You are the big blind, so you already paid. It is free to see the next cards. Never fold when it is free.'; }
       else if (x <= play) { A.move = 'call'; A.why = G.raises ? 'Your cards are good enough to stay, but not good enough to make the bet bigger.' : 'It is cheap, so take a look at the next cards.'; }
       else { A.move = 'fold'; A.why = G.raises ? 'Someone says they are strong, and your cards are not good enough. Save your chips.' : 'Your cards are not good enough. Save your chips for a better hand.'; }
       return A;
@@ -156,6 +183,7 @@ const Coach = (() => {
     } else {
       const suited = [0, 1, 2, 3].some(s => G.board.filter(c => E.suit(c) === s).length >= 2);
       A.to = clamp5(pot * (suited && !river ? .66 : .5));
+      if (eq >= thr && L.canRaise && suited && !river) A.facts.push('Some shared cards have the same suit, so somebody may need just one more for a flush. That is why I bet a bit more than half the pot.');
       if (eq >= thr && L.canRaise) { A.move = 'raise'; A.why = river ? 'You are probably winning. Bet, so a weaker hand can pay you.' : 'You are probably winning. Bet now, so the others have to pay if they want to catch up.'; }
       else { A.move = 'check'; A.why = strongDraw ? 'You are not winning yet, but one good card can fix that. Check, and you may see the next card for free.' : eq < thr - .2 ? 'You are probably losing right now. Checking is free, so do not put in more chips.' : 'Your hand is so-so. If you bet, the weak hands leave and the strong hands stay. So just check.'; }
     }
@@ -203,6 +231,6 @@ const Coach = (() => {
     }
     return t;
   }
-  return { read, checks, advise, grade, explain, rangeFor };
+  return { read, checks, verdictOf, bridge, advise, grade, explain, rangeFor };
 })();
 if (typeof module !== 'undefined') module.exports = Coach;

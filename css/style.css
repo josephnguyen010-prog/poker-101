@@ -118,6 +118,7 @@ legend{font-size:15px;font-weight:700;padding:0;margin-bottom:7px}
 .big .split [data-do=size]{flex:none;display:flex;align-items:center;gap:7px;font:700 14px/1.2 "Nunito Sans",system-ui,sans-serif;padding:0 14px;border-left:2px solid var(--rule);border-radius:0 var(--r-md) var(--r-md) 0}
 .big .split .pick[data-do=size]{border-color:#d2983a}
 .split svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.big button small{display:block;font:500 13px/1.2 "Nunito Sans",system-ui,sans-serif;margin-top:2px}
 .big button:active{transform:scale(.97)}
 .size{display:flex;align-items:center;gap:2px;align-self:center;background:var(--paper);border-radius:var(--r-md);padding:4px 16px 4px 4px;box-shadow:var(--lift);max-width:100%}
 .size button{flex:none;background:none;font-weight:700;font-size:14px;padding:0 12px;white-space:nowrap}
