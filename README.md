@@ -1,6 +1,6 @@
 # Poker 101
 
-Learn Texas hold'em by playing it. Open `index.html` in a browser. There is no account, no install and no real money.
+Learn Texas hold'em by playing it: **[play it here](https://josephnguyen010-prog.github.io/poker-101/)**, or open `index.html` in a browser. There is no account, no install and no real money.
 
 The first eight hands are arranged to teach one idea each, in very small words, and each ends with one rule to remember. After that every hand is random. Before each choice the coach shows what you have, your chance to win, the price and the move it would make. "How much help?" turns that down as you improve. Keys: F fold, C check or call, R bet or raise, N next.
 
