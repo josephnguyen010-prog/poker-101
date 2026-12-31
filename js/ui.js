@@ -127,6 +127,7 @@
   }
 
   const bars = A => A.bars.length ? `<div class="bars">${A.bars.map(b => `<div class="bar ${b.need ? 'need' : ''}"><span>${b.label}<b>${b.v}%</b></span><i style="--v:${b.v}%"></i></div>`).join('')}</div>` : '';
+  const asks = hole => `<ul class="checks">${Coach.checks(hole).map(c => `<li class="${c.yes ? 'yes' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK[c.yes ? 'good' : 'ok']}"/></svg><span>${c.ask}</span><b>${c.say}</b></li>`).join('')}</ul>`;
   const HEAD = { good: 'Good choice.', ok: 'That was okay.', miss: 'There was a better move.' };
   const MARK = { good: 'M6 12.500l4 4 8-9', ok: 'M6 12h12', miss: 'M7 7l10 10M17 7L7 17' };
   // The reason is left out when the coach had already given it before the move.
@@ -142,7 +143,7 @@
     const marks = step ? L.steps.map(() => '') : wrap ? ['', '', ''] : STREET, at = step ? S.step : wrap ? S.after : G.street;
     $('street').hidden = marks.length < 2; $('street').setAttribute('aria-label', step || wrap ? `Step ${at + 1} of ${marks.length}` : 'Stage of the hand');
     html($('street'), marks.map((m, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}>${m}</li>`).join(''));
-    if (step) h = `<div><h2>${step.title}</h2><p>${step.text}</p></div>`;
+    if (step) h = `<div><h2>${step.title}</h2><p>${step.text}</p>${step.checks ? `${asks(G.players[0].cards)}<p>${step.then}</p>` : ''}</div>`;
     else if (busy) h = G.street || G.done ? `<div><h2>${G.done ? 'Here come the last cards' : G.street === 1 ? 'Here comes the flop' : 'One more card'}</h2><p>${G.done ? 'Now we see who wins.' : G.street === 1 ? 'Three cards that everybody shares.' : 'Everybody shares this one too.'}</p></div>` : '<div><h2>Biscuit is dealing</h2><p>Everybody gets two cards. Only you can see yours.</p></div>';
     else if (wrap && S.after === 1) h = `<h2>New words</h2><dl class="words">${L.words.map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('')}</dl>`;
     else if (wrap && S.after === 2) {
@@ -159,9 +160,11 @@
       h = `<h2>${S.level === 'off' ? 'Your turn. What do you do?' : `You have ${A.short}`}</h2>`;
       if (S.level === 'off') h += '<p>You choose first. Then I will tell you what I think.</p>';
       else { // the move and one reason; the numbers wait behind a button, except when they are the help you asked for or what the lesson is about
-        const facts = bars(A) + `<div class="facts">${A.facts.map(f => `<p>${f}</p>`).join('')}</div>`;
+        // Before the flop: are these two cards good? Shown by itself for your first real hands, and later with the numbers.
+        const early = !L && G.street === 0 && S.real < 5, three = G.street === 0 ? asks(G.players[0].cards) : '', facts = (early ? '' : three) + bars(A) + `<div class="facts">${A.facts.map(f => `<p>${f}</p>`).join('')}</div>`;
         if (S.level === 'full' || S.show) h += `<div class="tell"><b>I would ${moveName(A).toLowerCase()}</b>${A.why}</div>`;
         if (note) h += `<p>${note}</p>`;
+        if (early) h += three;
         if (S.level === 'hint') h += facts;
         else if (L && L.bars) h += bars(A);
         else h += `${S.why ? facts : ''}<button type="button" class="soft" data-do="why" aria-expanded="${S.why}">${S.why ? 'Hide the numbers' : 'Show me why'}</button>`;

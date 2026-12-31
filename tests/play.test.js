@@ -60,6 +60,11 @@ test('taught hands go as written when you follow the coach', () => {
   });
   assert.deepEqual(bad, {});
 });
+test('the three questions about your two cards', () => {
+  const yes = s => C.checks(E.cards(s)).map(c => +c.yes).join('');
+  for (const [s, want] of [['Ah Kc', '011'], ['7c 2d', '000'], ['5h 5d', '100'], ['Qs Qd', '110'], ['9h 4h', '001'], ['8c 7d', '001'], ['Kd Ts', '010'], ['As 6d', '000'], ['Js Ts', '011']]) assert.equal(yes(s), want, s);
+  assert(L[0].steps.some(s => s.checks) && L[2].steps.some(s => s.checks)); // taught the first time you play, and again when folding is
+});
 test('every pair is worth a raise when nobody has bet yet', () => {
   for (const n of [2, 4, 6]) for (let r = 0; r < 13; r++) for (let button = 0; button < n; button++) {
     const used = new Set([r * 4, r * 4 + 1]), rest = [...Array(52).keys()].filter(c => !used.has(c)), G = E.newHand({ players: IDS.slice(0, n).map(id => ({ id, name: id, stack: 1000 })), button, rig: { hands: [[r * 4, r * 4 + 1], ...Array.from({ length: n - 1 }, () => rest.splice(0, 2))], board: rest.splice(0, 5) } });

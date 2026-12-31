@@ -62,6 +62,16 @@ const Coach = (() => {
     return out;
   }
 
+  // Three questions that tell you if your two cards are good, answered for the cards you have.
+  function checks(hole) {
+    const [hi, lo] = hole.map(E.rank).sort((a, b) => b - a), pair = hi === lo, high = lo >= 8, suited = E.suit(hole[0]) === E.suit(hole[1]), near = hi - lo === 1;
+    return [
+      { ask: 'Are they a pair?', yes: pair, say: pair ? `Yes, two ${E.MANY[hi]}` : 'No' },
+      { ask: 'Are both 10 or higher?', yes: high, say: high ? 'Yes' : hi >= 8 ? 'Only one' : 'No' },
+      { ask: 'Same suit, or next to each other?', yes: suited || near, say: suited && near ? 'Yes, both' : suited ? 'Yes, same suit' : near ? 'Yes, next to each other' : 'No' }
+    ];
+  }
+
   // Which hands a player could have, judging by habit and by what they have done.
   function rangeFor(G, p, rnd) {
     const S = B.STYLE[p.id], few = G.players.length === 2 ? 1.9 : 1;
@@ -193,6 +203,6 @@ const Coach = (() => {
     }
     return t;
   }
-  return { read, advise, grade, explain, rangeFor };
+  return { read, checks, advise, grade, explain, rangeFor };
 })();
 if (typeof module !== 'undefined') module.exports = Coach;

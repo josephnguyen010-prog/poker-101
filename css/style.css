@@ -79,6 +79,11 @@ body:not(.flat) #pot.over{visibility:hidden}
 .note{color:var(--soft);font-size:15px}
 .tell{background:var(--sun-pale);border-radius:var(--r-md);padding:12px 15px 13px}
 .tell b{font:600 21px/1.25 var(--head);display:block;margin-bottom:2px}
+.ask{margin:8px 0;padding-left:24px;display:grid;gap:7px}.ask li::marker{font-family:var(--head);font-weight:600}
+.checks{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.35}#advice p+.checks{margin:10px 0}
+.checks li{display:flex;align-items:center;gap:8px;padding:7px 0}.checks li+li{border-top:1px solid var(--rule)}
+.checks span{flex:1}.checks b{max-width:45%;text-align:right;color:var(--soft)}.checks .yes b{color:var(--good)}
+.checks svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--soft);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.checks .yes svg{stroke:var(--good)}
 #rules{margin:0;padding-left:24px;display:grid;gap:7px}#rules li::marker{font-family:var(--head);font-weight:600}
 .bars{display:grid;gap:12px}
 .bar{font-size:15px;line-height:1.35}

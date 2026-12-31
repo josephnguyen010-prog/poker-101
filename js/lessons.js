@@ -9,13 +9,14 @@ const Lessons = [
     bots: { owl: 'ffff', fox: 'ffff', bear: 'cccc' },
     steps: [
       { at: 'hero', title: 'These two cards are yours', text: 'Only you can see them. Owl, Fox and Bear have two secret cards each, too.' },
+      { at: 'hero', title: 'Are they good cards?', text: 'Ask three things:', checks: true, then: 'A pair, or two high cards? Play. Only the last one? Play if it is cheap. All no? Fold. Ace and king are the two highest cards, so this is a great start!' },
       { at: 'board', title: 'These cards are for everyone', text: 'Five cards will go here. Everybody shares them. You mix them with your two cards and use the best five.' },
       { at: 'pot', title: 'This is the prize', text: 'The chips in the middle are called the pot. The winner takes them all. Two players must put in a few chips to start. Those are called blinds. This time Owl paid 5 and Fox paid 10.' },
       { at: 'hero', title: 'You can win in two ways', text: 'One: have the best cards at the end. Two: bet, and everyone else gives up. I will help you every time. You press the button.' }
     ],
     notes: [
       'You have three choices. Fold means give up. Call means pay the same as the others. Raise means pay more, so they have to pay more too.',
-      'Three shared cards came out. This is called the flop. Look: your king has a friend on the table! Two the same is a pair.',
+      'Three shared cards came out. This is called the flop. Look: your king has a friend on the table! Two the same is a pair. With no ace or king here, you would still have nothing, and a big bet would be a good time to fold.',
       'One more shared card. This is called the turn. Now everyone can bet again.',
       'The last shared card. This is called the river. After this, everyone still playing shows their cards.'
     ],
@@ -57,10 +58,10 @@ const Lessons = [
     hands: ['7c 2d', 'Qs Jd', 'Td 9c', 'Ah 5s'], board: 'Ks Jh 4c 8d 3h',
     bots: { owl: 'cccc', fox: 'cccc', bear: 'cccc' },
     steps: [
-      { at: 'hero', title: 'These cards are not good', text: 'They are small. They do not match. They are not close together, and they are not the same suit. Nothing here can grow easily.' },
+      { at: 'hero', title: 'These cards are not good', text: 'Ask the three questions again:', checks: true, then: 'All no. They are small, and nothing here can grow easily.' },
       { at: 'pot', title: 'You do not have to play', text: 'You have not paid anything yet. If you fold now, it costs you zero chips. Good players fold more than half of their hands.' }
     ],
-    notes: ['Good cards to start with: a big pair, two big cards like ace and king, or neighbors of the same suit. This is none of those.'],
+    notes: ['Good cards to start with: a pair, two high cards like ace and king, or neighbors of the same suit. This is none of those.'],
     end: 'Folding is not losing. It saves your chips for a better hand. While you wait, watch how the others play.',
     rule: 'Bad cards? Fold them. It is free, and good cards will come.',
     words: [['Starting hand', 'Your two cards, before any shared cards come.'], ['Suited', 'Two cards of the same suit, like two hearts.'], ['Neighbors', 'Two cards next to each other, like 8 and 9. They can grow into a straight.']],
