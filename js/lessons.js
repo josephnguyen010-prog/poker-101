@@ -10,19 +10,20 @@ const Lessons = [
     steps: [
       { hello: true, title: 'Welcome! I am Biscuit.', text: 'I deal the cards. I used to play too, but my tail kept giving me away. We will play one hand together, nice and slow, and I will explain every new word. Do not worry about mistakes. The chips are only pretend.' },
       { at: 'pot', title: 'What are we trying to do?', text: 'Win the chips in the middle. That pile is called the pot. You can win it in two ways: have the best cards at the end, or be the only one who did not give up.' },
+      { at: 'hero', title: 'The cards', text: 'There are 52 cards. Each one has a suit: hearts, diamonds, clubs or spades. No suit beats another. From low to high, the cards go 2 to 10, then J, Q, K, A. Those are the jack, queen, king and ace.' },
       { at: 'hero', title: 'These two cards are yours', text: 'Only you can see them. Owl, Fox and Bear have two secret cards each, too.' },
       { at: 'board', title: 'These cards are for everyone', text: 'Everybody shares the five cards that go here. First come three, called the flop. Then one more, called the turn. Then the last one, called the river. You mix them with your two cards and use the best five.' },
-      { at: 'pot', title: 'Why are there chips already?', text: 'Two players must pay a little before the cards come, so there is something to win. Those are called blinds. This time Owl paid 5 and Fox paid 10. Everybody gets a turn at this, so some hands it will be you.' },
-      { at: 'pot', title: 'Taking turns', text: 'We go around the table. On your turn you pay to stay in, ask for more, or give up. When everyone who is left has paid the same, the next shared cards come. One whole round like this is called a hand.' },
-      { at: 'hero', title: 'Are they good cards?', text: 'High cards go 10, jack, queen, king, ace. A suit is the shape on the card, like hearts. Now ask three things:', checks: true, then: 'A pair, or two high cards? Play. Only the last one? Maybe, if you choose late and nobody raised. All no? Fold. Ace and king are the two highest cards, so this is a great start!' }
+      { at: 'pot', title: 'Why are there chips already?', text: 'Two players must pay a little before the cards come, so there is something to win. Those are called blinds. The player after the round D pays the small blind. This time that is Owl, with 5. The next player, Fox, pays the big blind, 10. The D moves one seat every hand, so everybody gets a turn.' },
+      { at: 'pot', title: 'Five things you can do', text: 'We go around the table. On your turn, you pick one of these:', list: [['Fold', 'Give up your cards.'], ['Check', 'Stay for free, if nobody has bet.'], ['Bet', 'Put chips in first.'], ['Call', 'Pay the same as the last bet.'], ['Raise', 'Make the bet bigger.']], then: 'The blinds count as a bet. So right now you can fold, call or raise. When everyone still playing has paid the same, the next cards come.' },
+      { at: 'hero', title: 'Are they good cards?', text: 'Before you pay, ask three things about your two cards:', checks: true, then: 'A pair, or two high cards? Play. Only the last one? Maybe, if you choose late and nobody raised. All no? Fold. Ace and king are the two highest cards, so this is a great start!' }
     ],
     notes: [
       'Now it is your turn. Every button says what it does. I tell you what I would do, but you choose.',
       'Three shared cards came out: the flop. Your king has a match! It is the biggest pair here, so it is called top pair. Now ask new questions:',
       'One more shared card. This is called the turn. Now everyone can bet again. If no ace or king had come, you would still have nothing, and you could fold to a big bet.',
-      'The last shared card. This is called the river. After this, everyone still playing shows their cards, and the best five win.'
+      'The last shared card. This is called the river. Bet one more time, and then everyone still playing shows their cards. That is the showdown, and the best five win.'
     ],
-    end: 'You just played a whole hand. It always goes the same way: your two cards, three shared cards, one more, one more, then show.',
+    end: 'You just played a whole hand. It always goes the same way. There are four times to bet: with your two cards, after the flop, after the turn and after the river. Then everyone who is left shows their cards.',
     rule: 'Two cards are yours. Five are for everyone. The best five win.',
     words: [['Pot', 'The chips in the middle. The winner takes them all.'], ['Blinds', 'A few chips that two players must pay before the cards come.'], ['Flop', 'The first three shared cards. They come all at once.'], ['Turn', 'The fourth shared card.'], ['River', 'The fifth and last shared card.'], ['Fold', 'Give up this hand. You pay nothing more, but the chips you already put in stay in the pot.']],
     quiz: { ask: 'Everyone else folds. What do you do to win the pot?', right: 1, answers: [
@@ -36,9 +37,10 @@ const Lessons = [
     hands: ['9h 9s', 'Ac 3c', '7d 5s', 'Kh Qd'], board: '9d Kc 4c 4s 2h',
     bots: { owl: 'ffff', fox: 'ffff', bear: 'cccc' },
     steps: [
-      { at: 'hero', title: 'Look for cards that match', text: 'You have two nines. Two the same is a pair. Three the same is better. Four the same is amazing.' },
-      { at: 'board', title: 'Cards can make a team, too', text: 'Five in a row, like 5 6 7 8 9, is a straight. Five of the same suit, like five hearts, is a flush. Both beat three the same.' },
-      { at: 'hero', title: 'Same thing? Bigger wins', text: 'If you both have a pair, the bigger pair wins. The ace is the biggest card. The 2 is the smallest. Forgot what beats what? Press “Hands and words” any time.' }
+      { at: 'hero', title: 'Look for cards that match', text: 'You have two nines. Two the same is a pair. Two pairs are better, three the same is better still, and four the same is amazing. If nothing matches, only your highest card counts.' },
+      { at: 'board', title: 'Cards can make a team, too', text: 'Five in a row, like 5 6 7 8 9, is a straight. Five of the same suit, like five hearts, is a flush. Both beat three the same. An ace can go at either end of a straight: 10 J Q K A, or A 2 3 4 5.' },
+      { at: 'board', title: 'The biggest hands', text: 'Three the same and two the same, together, is a full house. Five in a row that are also one suit is a straight flush, and it beats everything. The best one goes from 10 to ace. That is a royal flush, and it almost never happens.' },
+      { at: 'hero', title: 'What if it is a tie?', text: 'If you both have a pair, the bigger pair wins. The same pair? Then your highest other card decides. It is called a kicker. If all five cards are just as good, you split the pot. Forgot what beats what? Press “Hands and words” any time.' }
     ],
     notes: [
       'You already have a pair before any shared cards come. That is a lovely start.',
@@ -47,8 +49,8 @@ const Lessons = [
       'Almost nothing beats you. When your hand is this good, ask for more chips.'
     ],
     end: 'Your hand grew: a pair, then three the same, then a full house. Bear had a pair of kings and kept paying you.',
-    rule: 'From small to big: one pair, two pairs, three the same, a straight, a flush, a full house, four the same.',
-    words: [['Straight', 'Five cards in a row, like 5 6 7 8 9. Any suits.'], ['Flush', 'Five cards of the same suit. The numbers do not matter.'], ['Full house', 'Three the same and two the same, like three nines and two fours.']],
+    rule: 'From small to big: high card, one pair, two pairs, three the same, a straight, a flush, a full house, four the same, a straight flush.',
+    words: [['Straight', 'Five cards in a row, like 5 6 7 8 9. Any suits.'], ['Flush', 'Five cards of the same suit. The numbers do not matter.'], ['Full house', 'Three the same and two the same, like three nines and two fours.'], ['Kicker', 'Your highest other card. It breaks the tie when two players have the same pair.'], ['Split pot', 'Two players have hands that are just as good, so they share the pot.'], ['Showdown', 'The end of the hand, when everyone still playing shows their cards.']],
     quiz: { ask: 'You have three eights. Bear has a flush. Who wins?', right: 0, answers: [
       ['Bear', 'A flush is five cards of one suit. It is harder to get, so it beats three the same.'],
       ['You', 'Three the same is good, but a flush is better. Check “Hands and words” if you forget.'],
@@ -112,7 +114,7 @@ const Lessons = [
     ],
     end: 'Bear only had a small pair, but Bear hates to fold. Betting your good hands against players like Bear is how you win the most chips.',
     rule: 'Good hand? Bet about half the pot, and let them pay you.',
-    words: [['Bet', 'Put chips in first. The others must pay the same, or fold.'], ['Top pair', 'One of your cards matches the biggest shared card.'], ['Value bet', 'A bet with a good hand, so that weaker hands pay you.']],
+    words: [['Bet', 'Put chips in first. The others must pay the same, or fold.'], ['Call', 'Pay the same as the last bet, so you can stay.'], ['Raise', 'Make the bet bigger. Now the others must pay more.'], ['Top pair', 'One of your cards matches the biggest shared card.'], ['Value bet', 'A bet with a good hand, so that weaker hands pay you.']],
     quiz: { ask: 'You have a good hand, and the pot is 100. How much do you bet?', right: 0, answers: [
       ['About 50', 'Half the pot. Big enough to earn chips, and small enough that they may pay.'],
       ['About 5', 'That is too small. It is cheap for everyone to stay and get lucky.'],
@@ -158,7 +160,7 @@ const Lessons = [
     ],
     end: 'Fox had nothing at all. You can bluff too, but be careful. Try it against one player who likes to fold, like Owl. Never bluff Bear, because Bear always wants to see.',
     rule: 'Look at who is betting. Believe Owl. Doubt Fox. Never bluff Bear.',
-    words: [['Bluff', 'A bet with weak cards. You hope that everyone gives up.'], ['Read', 'A guess about somebody’s cards, from the way they play.'], ['Showdown', 'The end of the hand, when everyone still playing shows their cards.']],
+    words: [['Bluff', 'A bet with weak cards. You hope that everyone gives up.'], ['Read', 'A guess about somebody’s cards, from the way they play.']],
     quiz: { ask: 'Owl almost never fibs, and Owl makes a big bet. What does it tell you?', right: 1, answers: [
       ['Owl is fibbing', 'That sounds like Fox! Owl waits for good cards before betting.'],
       ['Owl has a strong hand', 'Careful players bet when they have something good. Believe them.'],

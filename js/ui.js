@@ -145,7 +145,7 @@
     html($('street'), marks.map((m, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}>${m}</li>`).join(''));
     // Biscuit says hello at the start of every lesson.
     const says = !step || S.step ? '' : step.hello ? '<img class="biscuit big" src="img/dealer.webp" width="192" height="192" alt="">' : `<p class="hello"><img class="biscuit" src="img/dealer.webp" width="192" height="192" alt=""><span>${L.hello}</span></p>`;
-    if (step) h = `${says}<div><h2>${step.title}</h2><p>${step.text}</p>${step.checks ? `${asks({ players: G.players, board: [] })}<p>${step.then}</p>` : ''}</div>`;
+    if (step) h = `${says}<div><h2>${step.title}</h2><p>${step.text}</p>${step.checks ? `${asks({ players: G.players, board: [] })}<p>${step.then}</p>` : ''}${step.list ? `<dl class="moves">${step.list.map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('')}</dl><p>${step.then}</p>` : ''}</div>`;
     else if (busy) h = G.street || G.done ? `<div><h2>${G.done ? 'Here come the last cards' : G.street === 1 ? 'Here comes the flop' : 'One more card'}</h2><p>${G.done ? 'Now we see who wins.' : G.street === 1 ? 'Three cards that everybody shares.' : 'Everybody shares this one too.'}</p></div>` : '<div><h2>Biscuit is dealing</h2><p>Everybody gets two cards. Only you can see yours.</p></div>';
     else if (wrap && S.after === 1) h = `<h2>New words</h2><dl class="words">${L.words.map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('')}</dl>`;
     else if (wrap && S.after === 2) {

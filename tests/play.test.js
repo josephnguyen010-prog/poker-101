@@ -62,7 +62,10 @@ test('taught hands go as written when you follow the coach', () => {
 });
 test('every lesson says hello, and no poker word is missing from the lessons', () => {
   assert(L[0].steps[0].hello && L.slice(1).every(l => l.hello)); const words = L.flatMap(l => l.words.map(w => w[0])); assert.equal(new Set(words).size, words.length);
-  for (const w of ['Pot', 'Blinds', 'Flop', 'Turn', 'River', 'Fold', 'Check', 'Bet', 'Bluff', 'Draw', 'Showdown']) assert(words.includes(w), w);
+  for (const w of ['Pot', 'Blinds', 'Flop', 'Turn', 'River', 'Fold', 'Check', 'Bet', 'Bluff', 'Draw', 'Showdown', 'Call', 'Raise', 'Kicker', 'Split pot']) assert(words.includes(w), w);
+  const says = i => JSON.stringify(L[i].steps), five = L[0].steps.find(s => s.list); assert.deepEqual(five.list.map(m => m[0]), ['Fold', 'Check', 'Bet', 'Call', 'Raise']); assert(five.then);
+  for (const w of ['52 cards', 'No suit beats another', 'small blind', 'big blind']) assert(says(0).includes(w), w);
+  for (const w of ['highest card', 'A\u00a02\u00a03\u00a04\u00a05', 'straight flush', 'royal flush', 'kicker', 'split the pot']) assert(says(1).includes(w), w);
 });
 test('the three questions about your two cards', () => {
   const yes = s => C.checks(E.cards(s)).map(c => +c.yes).join('');

@@ -80,6 +80,7 @@ body:not(.flat) #pot.over{visibility:hidden}
 .tell{background:var(--sun-pale);border-radius:var(--r-md);padding:12px 15px 13px}
 .tell b{font:600 21px/1.25 var(--head);display:block;margin-bottom:2px}
 .ask{margin:8px 0;padding-left:24px;display:grid;gap:7px}.ask li::marker{font-family:var(--head);font-weight:600}
+.moves{margin:10px 0;display:grid;grid-template-columns:none;gap:6px}.moves div{display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:baseline}.moves dt{font-weight:800}.moves dd{margin:0}
 .checks{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.35}#advice p+.checks{margin:10px 0}
 .checks li{display:flex;align-items:center;gap:8px;padding:7px 0}.checks li+li{border-top:1px solid var(--rule)}
 .checks span{flex:1}.checks b{max-width:45%;text-align:right;color:var(--soft)}.checks .yes b{color:var(--good)}
