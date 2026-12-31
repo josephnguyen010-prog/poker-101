@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Poker 101</title>
+<meta name="claude:search" content="A Texas hold'em poker trainer with no account. A home page leads to the table, eight lessons and a daily puzzle. You play against animal characters (Owl, Fox, Bear, Hare, Tortoise) while a coach explains your cards, your chance to win, the price of a call and the suggested move, then grades each choice. The 3D low-poly card table stands in a log lodge on a snowy night. Also: learn poker, poker tutorial, practice game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='31' fill='%23c23a2e'/><circle cx='32' cy='32' r='26.500' fill='none' stroke='%23fff' stroke-width='9' stroke-dasharray='11 16.750'/><circle cx='32' cy='32' r='20' fill='%23c23a2e'/><circle cx='32' cy='32' r='14' fill='none' stroke='%23fff' stroke-width='2.500'/></svg>">
+<meta name="theme-color" content="#3a2417">
+<link id="fonts" media="print" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Nunito+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+<script>if (/^#(play|learn|puzzles)$/.test(location.hash)) document.body.dataset.page = location.hash.slice(1);</script>
+<div id="home">
+  <nav id="side" aria-label="Main menu">
+    <p class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#c23a2e"/><circle cx="32" cy="32" r="26.500" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="11 16.750"/><circle cx="32" cy="32" r="20" fill="#c23a2e"/><circle cx="32" cy="32" r="14" fill="none" stroke="#fff" stroke-width="2.500"/></svg>Poker 101</p>
+      <button type="button" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+      <button type="button" data-page="play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.200"/><path d="M12 3v4.800M12 16.200V21M3 12h4.800M16.200 12H21"/></svg><span>Play</span></button>
+      <button type="button" data-page="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/></svg><span>Lessons</span></button>
+      <button type="button" data-page="puzzles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500h4.200a2.600 2.600 0 1 1 5 0H17v4a2.600 2.600 0 1 1 0 5V21H4z"/></svg><span>Puzzles</span></button>
+      <button type="button" class="low" data-open="openHands"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="10" height="14.500" rx="2" transform="rotate(-8 8.500 12)"/><path d="M14.500 5.300l3.600.6a2 2 0 0 1 1.700 2.300l-1.600 9.900a2 2 0 0 1-2.300 1.600l-1.400-.2"/></svg><span>Hand rankings</span></button>
+      <button type="button" data-open="openSetup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg><span>Settings</span></button>
+  </nav>
+  <div id="pages" role="main">
+    <section data-view="home" aria-labelledby="hello">
+      <article id="playCard"></article>
+      <article id="trail"></article>
+      <div class="pair"><article id="puzCard"></article><article id="levelCard"></article></div>
+    </section>
+    <section data-view="learn" aria-labelledby="learnT">
+      <h1 id="learnT">Lessons</h1>
+      <div id="learnTop"></div>
+      <ol id="learnList"></ol>
+      <button type="button" class="wide only-small" data-open="openHands">See what beats what</button>
+    </section>
+    <section data-view="puzzles" aria-labelledby="puzTitle">
+      <h1 id="puzTitle">Puzzle of the day</h1>
+      <div class="puz"><div id="puzFelt"></div><div><div id="puzAsk"></div><div id="puzSay" tabindex="-1" role="status" hidden></div></div></div>
+    </section>
+  </div>
+</div>
+
+<header id="topbar">
+  <div id="bar">
+    <button id="toHome" type="button" data-page="home" aria-label="Poker 101, back to home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><b>Poker 101</b></button>
+    <p id="score"></p>
+    <p id="tally" hidden></p>
+  </div>
+  <nav>
+    <button id="openLessons" type="button" aria-label="Lessons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/></svg><span>Lessons</span></button>
+    <button id="openTeam" type="button" aria-label="Add animals"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><path d="M12 11.500c-3 0-6 3.500-6 6.200 0 1.900 1.400 2.900 3 2.900 1.200 0 1.900-.5 3-.5s1.800.5 3 .5c1.600 0 3-1 3-2.900 0-2.700-3-6.200-6-6.200z"/><ellipse cx="4.200" cy="11.300" rx="2" ry="2.600"/><ellipse cx="9" cy="6.400" rx="2.100" ry="2.900"/><ellipse cx="15" cy="6.400" rx="2.100" ry="2.900"/><ellipse cx="19.800" cy="11.300" rx="2" ry="2.600"/></g></svg><span>Add animals</span></button>
+    <button id="openHands" type="button" aria-label="Hand rankings"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="10" height="14.500" rx="2" transform="rotate(-8 8.500 12)"/><path d="M14.500 5.300l3.600.6a2 2 0 0 1 1.700 2.300l-1.600 9.900a2 2 0 0 1-2.300 1.600l-1.400-.2"/></svg><span>Hand rankings</span></button>
+    <button id="openSetup" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg><span>Settings</span></button>
+  </nav>
+</header>
+
+<main>
+  <button id="rail" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/></svg><b>Lessons</b><span id="dots" aria-hidden="true"></span><small></small></button>
+  <section id="table" aria-label="Poker table">
+    <div id="opps"></div>
+    <div id="host" class="tag"><strong>Biscuit</strong><small class="habit">The dealer</small></div>
+    <div id="middle">
+      <div id="board" aria-label="Shared cards"></div>
+      <div id="pot"></div>
+    </div>
+    <div id="hero"></div>
+  </section>
+
+  <section id="coach" aria-label="Coach">
+    <div id="scroll">
+      <ol id="street"></ol>
+      <div id="verdict" role="status"></div>
+      <div id="advice" aria-live="polite"></div>
+    </div>
+    <fieldset id="level" class="seg">
+      <legend>How much help?</legend>
+      <label><input type="radio" name="level" id="level-full" value="full"><span>Full help</span></label>
+      <label><input type="radio" name="level" id="level-hint" value="hint"><span>Facts only</span></label>
+      <label><input type="radio" name="level" id="level-off" value="off"><span>After I act</span></label>
+    </fieldset>
+  </section>
+
+  <section id="actions" aria-label="Your move"></section>
+</main>
+
+<dialog id="handsDlg" aria-labelledby="handsT">
+  <div class="top"><h2 id="handsT">Hand rankings</h2><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p>The best is at the top. Use your two cards and the five shared cards, and pick the best five.</p>
+  <ol id="ranks"></ol>
+  <h3>Rules good players follow</h3>
+  <ol id="rules"></ol>
+  <h3>What the words mean</h3>
+  <dl>
+    <dt>Pot</dt><dd>The chips in the middle. The winner gets them.</dd>
+    <dt>Fold</dt><dd>Give up this hand. You pay nothing more.</dd>
+    <dt>Check</dt><dd>Stay in without paying. You can only do it when nobody has bet.</dd>
+    <dt>Bet</dt><dd>Put chips in first. The others must pay the same to stay.</dd>
+    <dt>Call</dt><dd>Pay the same as the last bet, so you can stay.</dd>
+    <dt>Raise</dt><dd>Make the bet bigger. Now the others must pay more.</dd>
+    <dt>All in</dt><dd>Bet every chip you have.</dd>
+    <dt>Blinds</dt><dd>A few chips two players must pay before the hand starts. The small blind is 5. The big blind is 10.</dd>
+    <dt>Dealer</dt><dd>Hands out the cards. Ours is Biscuit, the dog in the bow tie. The dealer does not play and cannot win.</dd>
+    <dt>Dealer button (D)</dt><dd>A round disc in front of one player. That player goes last after the flop. Last is the best place. It moves one seat every hand.</dd>
+    <dt>Flop, turn, river</dt><dd>The first three shared cards, then the fourth, then the fifth.</dd>
+    <dt>Bluff</dt><dd>Bet with weak cards and hope everyone gives up.</dd>
+    <dt>Draw</dt><dd>A hand that needs one more card to be great.</dd>
+    <dt>Kicker</dt><dd>Your other card. It breaks the tie when two players have the same pair.</dd>
+  </dl>
+</dialog>
+
+<dialog id="lessonsDlg" aria-labelledby="lessonsT">
+  <div class="top"><h2 id="lessonsT">Lessons</h2><button type="button" id="hideLessons" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="progress"></div>
+  <ol id="lessonList"></ol>
+  <div id="real"></div>
+</dialog>
+
+<dialog id="teamDlg" aria-labelledby="teamT">
+  <div class="top"><h2 id="teamT">Who is at the table?</h2><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p>Tap an animal to add it or send it away. The more animals, the harder it is to win a hand.</p>
+  <ul id="who"></ul>
+  <div class="foot"><p id="teamNote"></p><button type="button" id="teamGo"></button></div>
+</dialog>
+
+<dialog id="tour" aria-labelledby="tourT">
+  <div id="tourHole"></div>
+  <div id="tourCard"><img src="img/dealer.webp" width="192" height="192" alt=""><div id="tourText" aria-live="polite"></div><div id="tourFoot"><div id="tourDots" role="img"></div><div id="tourBtns"></div></div></div>
+</dialog>
+
+<dialog id="setupDlg" aria-labelledby="setupT">
+  <div class="top"><h2 id="setupT">Settings</h2><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <fieldset class="seg">
+      <legend>How much the coach helps</legend>
+      <label><input type="radio" name="level2" id="level2-full" value="full"><span>Full help</span></label>
+      <label><input type="radio" name="level2" id="level2-hint" value="hint"><span>Facts only</span></label>
+      <label><input type="radio" name="level2" id="level2-off" value="off"><span>After I act</span></label>
+  </fieldset>
+  <fieldset id="speed" class="seg">
+    <legend>Speed of the other players</legend>
+    <label><input type="radio" name="speed" id="sp-slow" value="slow"><span>Relaxed</span></label>
+    <label><input type="radio" name="speed" id="sp-fast" value="fast"><span>Quick</span></label>
+  </fieldset>
+  <fieldset id="season" class="seg">
+    <legend>Season in the lodge</legend>
+    <label><input type="radio" name="season" id="sn-auto" value="auto"><span>Auto</span></label>
+    <label><input type="radio" name="season" id="sn-winter" value="winter"><span>Winter</span></label>
+    <label><input type="radio" name="season" id="sn-spring" value="spring"><span>Spring</span></label>
+    <label><input type="radio" name="season" id="sn-summer" value="summer"><span>Summer</span></label>
+    <label><input type="radio" name="season" id="sn-fall" value="fall"><span>Fall</span></label>
+  </fieldset>
+  <p id="seasonSays" class="hint"></p>
+  <p id="keys">On a keyboard: F folds, C checks or calls, R bets or raises, N moves on.</p>
+  <div class="row">
+    <button type="button" id="reset">Start over</button>
+  </div>
+</dialog>
+
+<script src="js/engine.js"></script>
+<script src="js/bots.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/puzzle.js"></script>
+<script src="js/art.js"></script>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/sculpt.js"></script>
+<script src="js/seasons.js"></script>
+<script src="js/models.js"></script>
+<script src="js/painting.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/home.js"></script>
+<script src="js/tour.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+// Plays thousands of hands by computer and checks nothing impossible happens.
+const test = require('node:test'), assert = require('node:assert');
+const E = require('../js/engine.js'), B = require('../js/bots.js'), C = require('../js/coach.js'), L = require('../js/lessons.js');
+const IDS = ['you', 'owl', 'fox', 'bear', 'hare', 'tortoise'];
+const N = +process.env.HANDS || 1500;
+
+function play(G, hero, script) {
+  let guard = 0;
+  while (!G.done) {
+    assert(++guard < 200, 'hand never ends');
+    if (G.pending) { E.deal(G); continue; }
+    const p = G.players[G.toAct]; assert(p && E.canAct(p));
+    const m = G.toAct === 0 ? hero(G) : script ? script(G, p) : B.decide(G);
+    E.act(G, m.type, m.to);
+    for (const q of G.players) assert(q.stack >= 0 && Number.isInteger(q.stack));
+  }
+}
+for (const n of [2, 4, 6]) test(`${n} players: chips are never created or lost`, () => {
+  let btn = 0; const mix = { good: 0, ok: 0, miss: 0 };
+  for (let h = 0; h < N; h++) {
+    const players = IDS.slice(0, n).map(id => ({ id, name: id, stack: 20 + Math.floor(Math.random() * 1500) })), sum = players.reduce((t, p) => t + p.stack, 0);
+    const G = E.newHand({ players, button: btn = (btn + 1) % n });
+    play(G, G => { // random legal moves, with the coach grading each
+      const l = E.legal(G), A = C.advise(G);
+      assert(!(A.move === 'fold' && l.canCheck)); assert(A.move !== 'check' || l.canCheck); assert(A.move !== 'raise' || l.canRaise && A.to >= l.min && A.to <= l.max);
+      if (A.bars.length > 1) assert.equal(A.bars[0].v >= A.bars[1].v, A.move !== 'fold', 'the bars must agree with the advice');
+      const o = [l.canCheck ? 'check' : 'call']; if (!l.canCheck) o.push('fold'); if (l.canRaise) o.push('raise');
+      const type = o[Math.floor(Math.random() * o.length)], to = l.min + Math.floor(Math.random() * (l.max - l.min + 1)), g = C.grade(A, type, to);
+      assert(g.text && !/undefined|NaN/.test(g.text + A.facts + A.why + A.short + JSON.stringify(A.bars))); mix[g.g]++;
+      return { type, to };
+    });
+    assert.equal(G.players.reduce((t, p) => t + p.stack, 0), sum); assert.equal(G.result.won.reduce((a, b) => a + b), G.result.total);
+    assert(!/undefined|NaN/.test(C.explain(G)));
+  }
+  console.log(n, 'random play graded', JSON.stringify(mix));
+});
+for (const n of [2, 4, 6]) test(`${n} players: following the coach beats random play and does not lose heavily`, () => {
+  const run = hero => { let net = 0, sq = 0; for (let h = 0; h < N; h++) { const G = E.newHand({ players: IDS.slice(0, n).map(id => ({ id, name: id, stack: 1000 })), button: h % n }); play(G, hero); const d = (G.players[0].stack - 1000) / 10; net += d; sq += d * d; } return [net / N * 100, Math.sqrt(sq / N) / Math.sqrt(N) * 100]; };
+  const coach = run(G => { const a = C.advise(G); return { type: a.move, to: a.to }; });
+  const caller = run(G => ({ type: E.legal(G).canCheck ? 'check' : 'call' }));
+  console.log(`${n} players, big blinds won per 100 hands: coach ${coach.map(x => x.toFixed(0)).join(' ±')}, always calling ${caller.map(x => x.toFixed(0)).join(' ±')}`);
+  assert(coach[0] > caller[0]); assert(coach[0] > -2 * coach[1]);
+});
+test('taught hands go as written when you follow the coach', () => {
+  const four = ['raise', 'raise', 'raise', 'raise'], want = [four, four, ['fold'], four, four, ['raise', 'call', 'call', 'raise'], ['raise', 'call', 'call', 'call'], null], bad = {};
+  for (let r = 0; r < 60; r++) L.forEach((l, i) => {
+    const G = E.newHand({ players: IDS.slice(0, 4).map(id => ({ id, name: id, stack: 1000 })), button: l.button, rig: { hands: l.hands.map(E.cards), board: E.cards(l.board) } });
+    const moves = [];
+    play(G, G => { const a = C.advise(G); moves.push(a.move); if (r === 0) console.log(l.title, E.STREETS[G.street], a.move, a.to, JSON.stringify(a.bars.map(b => b.v)), a.short); return { type: a.move, to: a.to }; }, (G, p) => B.scripted(G, l.bots[p.id][G.street]));
+    const ok = want[i] ? moves.join() === want[i].join() : moves[0] === 'raise' && moves.at(-1) === 'fold' && G.street === 1;
+    if (!ok) bad[i + ':' + moves] = (bad[i + ':' + moves] || 0) + 1;
+  });
+  assert.deepEqual(bad, {});
+});

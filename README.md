@@ -1,0 +1,28 @@
+# Poker 101
+
+Learn Texas hold'em by playing it. Open `index.html` in a browser. There is no account, no install and no real money.
+
+The first eight hands are arranged to teach one idea each, in very small words, and each ends with one rule to remember. After that every hand is random. Before each choice the coach shows what you have, your chance to win, the price and the move it would make. "How much help?" turns that down as you improve. Keys: F fold, C check or call, R bet or raise, N next.
+
+- `js/engine.js` the rules: betting, side pots, comparing hands, odds
+- `js/bots.js` the five opponents and their habits (change the numbers in `STYLE`)
+- `js/coach.js` the advice, the grading and the explanations
+- `js/home.js` the home, lessons and puzzle pages
+- `js/tour.js` the walkthrough of the home page
+- `js/puzzle.js` makes the daily puzzle
+- `img/` the table and dealer pictures on the home page
+- `js/lessons.js` the eight lessons (the lessons menu and its progress are in `js/ui.js`)
+- `js/sculpt.js` joins simple blobs into one flat-sided, low-poly body, used for the animals and your hands
+- `js/seasons.js` winter, spring, summer and fall: colours, the view outside, and the things in the room that change
+- `js/models.js` the 3D animals, Biscuit the beagle dealer (`croupier`), your robot hands and arms, the chairs, the lodge and its furniture
+- `js/scene.js` the 3D table, the room (`lodge`, `furnishWalls`), camera and movement. Drag to look around
+- `js/painting.js` The Starry Night over the fireplace, saved as a finished picture; `tools/starry-night.js` is the code that drew it
+- `js/ui.js`, `js/art.js`, `css/style.css` the panels, buttons and text
+- `js/vendor/three.min.js` three.js r160, the 3D library (MIT licence)
+
+The bar at the top counts your good and okay choices. If a browser cannot show 3D, the same table appears flat.
+
+The coach never looks at hidden cards. It estimates what each opponent could hold from their habits and bets, then deals out the rest 2,000 times. That is a good guide for a beginner, not a perfect solver.
+
+Tests: `node --test tests/` (set `HANDS=200` for a quicker run).
+Progress is saved in the browser you play in.
