@@ -4,7 +4,8 @@ const Home = ({ S, save, num, menuCount, order }) => {
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, GO = svg('<path d="M9.500 6l6 6-6 6"/>'), TICK = svg('<path d="M5 12.500l4.500 4.500L19 7.500"/>');
   const chip = (col, on, text) => `<svg class="chip" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="${col}"/><circle cx="32" cy="32" r="26.500" fill="none" stroke="${on}" stroke-width="9" stroke-dasharray="11 16.750"/><circle cx="32" cy="32" r="21" fill="${col}"/><circle cx="32" cy="32" r="18.500" fill="none" stroke="${on}" stroke-width="1.500" opacity=".6"/>${text}</svg>`;
   const word = (t, col) => `<text x="32" y="39.500" text-anchor="middle" fill="${col}" style="font:700 21px var(--head)">${t}</text>`, tick = '<path d="M23 33l6.500 6.500L42 26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
-  const medal = (d, now, i) => d ? chip('#2f8159', '#fff', tick) : now ? chip('#f0b64a', '#2a2420', word(i + 1, '#2a2420')) : chip('#4a3b30', '#8d7b6b', word(i + 1, '#f8f1e8'));
+  const lock = '<g fill="none" stroke="#cbb9a8" stroke-width="3.500" stroke-linejoin="round"><path d="M23 30h18v14H23zM26.500 30v-4.500a5.500 5.500 0 0 1 11 0V30"/></g>', open = i => i === S.lesson || Lessons.open(i, S.done);
+  const medal = (d, now, i) => !d && !now && !open(i) ? chip('#33281f', '#5d4d40', lock) : d ? chip('#2f8159', '#fff', tick) : now ? chip('#f0b64a', '#2a2420', word(i + 1, '#2a2420')) : chip('#4a3b30', '#8d7b6b', word(i + 1, '#f8f1e8'));
   const html = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
   const names = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`;
   const bar = (v, label) => `<i class="meter" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v)}" style="--v:${v}%"></i>`;
@@ -81,7 +82,7 @@ const Home = ({ S, save, num, menuCount, order }) => {
   function drawLearn() {
     const n = menuCount(), at = next();
     html($('learnTop'), `<div><b>${n} of ${all} done</b>${bar(n / all * 100, 'Lessons done')}</div>${at >= 0 ? `<button type="button" class="gold" data-lesson="${at}">${n || running() ? 'Keep going' : 'Start lesson 1'}</button>` : '<button type="button" class="gold" data-real>Play for real</button>'}`);
-    html($('learnList'), Lessons.map((l, i) => { const d = S.done[i], now = i === at, p = part(i); return `${i === p[1] ? `<li class="part"><h2>${p[0]}</h2></li>` : ''}<li class="${now ? 'now' : ''}${d ? ' ticked' : ''}"><button type="button" data-lesson="${i}"${now ? ' aria-current="step"' : ''}>${medal(d, now, i)}<span><b>${l.title}</b><small>${d ? l.rule : l.about}</small></span>${GO}</button></li>`; }).join(''));
+    html($('learnList'), Lessons.map((l, i) => { const d = S.done[i], now = i === at, p = part(i), shut = !open(i); return `${i === p[1] ? `<li class="part"><h2>${p[0]}</h2></li>` : ''}<li class="${now ? 'now' : ''}${d ? ' ticked' : ''}${shut ? ' shut' : ''}"><button type="button" data-lesson="${i}"${now ? ' aria-current="step"' : ''}${shut ? ' aria-disabled="true"' : ''}>${medal(d, now, i)}<span><b>${l.title}</b><small>${d ? l.rule : shut ? `Finish lesson ${i} first` : l.about}</small></span>${shut ? '' : GO}</button></li>`; }).join(''));
   }
 
   // ---------- home ----------
@@ -92,8 +93,8 @@ const Home = ({ S, save, num, menuCount, order }) => {
     // The dealer teaches. Every lesson is a chip on the way.
     const now = part(at < 0 ? all - 1 : at), did = Lessons.slice(now[1], now[2]).filter((_, i) => S.done[now[1] + i]).length; // the home page shows one group at a time
     const say = !n && !running() ? 'I am the dealer. Is this your first time? I will show you how to play.' : at < 0 ? 'You know all my lessons. Well done!' : `${now[0]}: ${did} of ${now[2] - now[1]} done. Next is “${Lessons[at].title}”`;
-    html($('trail'), `<header><img src="img/dealer.webp" width="192" height="192" alt=""><div><h2>Lessons with Biscuit</h2><p>${say}</p></div>${at < 0 ? '<button type="button" class="wide" data-page="learn">See the lessons</button>' : `<button type="button" class="gold" data-lesson="${at}">${at === S.lesson && running() ? 'Keep going' : `Start lesson ${at + 1}`}</button>`}</header>
-      <ol class="${now[2] - now[1] > 5 ? '' : 'few'}">${Lessons.map((l, i) => { if (part(i) !== now) return ''; const d = S.done[i], now_ = i === at; return `<li class="${d ? 'ticked' : now_ ? 'now' : ''}"><button type="button" data-lesson="${i}" aria-label="Lesson ${i + 1}, ${l.title}${d ? ', done' : ''}"${now_ ? ' aria-current="step"' : ''}>${medal(d, now_, i)}<span>${l.title}</span></button></li>`; }).join('')}</ol>`);
+    html($('trail'), `<header><img src="img/dealer.webp" width="192" height="192" alt=""><div><h2>Lessons with Biscuit</h2><p role="status">${say}</p></div>${at < 0 ? '<button type="button" class="wide" data-page="learn">See the lessons</button>' : `<button type="button" class="gold" data-lesson="${at}">${at === S.lesson && running() ? 'Keep going' : `Start lesson ${at + 1}`}</button>`}</header>
+      <ol class="${now[2] - now[1] > 5 ? '' : 'few'}">${Lessons.map((l, i) => { if (part(i) !== now) return ''; const d = S.done[i], now_ = i === at, shut = !open(i); return `<li class="${d ? 'ticked' : now_ ? 'now' : ''}${shut ? ' shut' : ''}"><button type="button" data-lesson="${i}" aria-label="Lesson ${i + 1}, ${l.title}${d ? ', done' : shut ? `, locked. Finish lesson ${i} first` : ''}"${shut ? ` aria-disabled="true" title="Finish lesson ${i} first"` : ''}${now_ ? ' aria-current="step"' : ''}>${medal(d, now_, i)}<span>${l.title}</span></button></li>`; }).join('')}</ol>`);
     html($('puzCard'), `<button type="button" class="felt" data-page="puzzles" aria-label="Open the puzzle"><span class="cards">${G.players[0].cards.map(c => Art.card(c)).join('')}</span></button><div><h2>Puzzle of the day</h2>
       <p>${solved ? `${solved === 'miss' ? 'You tried it.' : 'You solved it!'} A new one comes tomorrow.` : `You against ${names(G.players.filter((p, i) => i && !p.folded).map(p => p.name))}. The pot is ${num(A.pot)}. What would you do?`}</p><button type="button" class="wide" data-page="puzzles"${solved ? ' data-more' : ''}>${solved ? 'Try an extra one' : 'Solve it'}</button></div>`);
     const r = S.right, L = LEVELS.findLastIndex(l => r >= l[1]), [name, from, col, on] = LEVELS[L], up = LEVELS[L + 1];
@@ -106,6 +107,7 @@ const Home = ({ S, save, num, menuCount, order }) => {
   function draw(page = at) { at = page; views[at]?.(); }
   $('home').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (at === 'home' && b.closest('.shut')) $('trail').querySelector('header p').textContent = `Lesson ${+b.dataset.lesson + 1} is locked. Finish lesson ${b.dataset.lesson} first.`, $('trail')._h = ''; // drawn again next time
     if (b.dataset.puz) answer(b.dataset.puz);
     if ('more' in b.dataset && spot() && S.puz.pick) { S.puz.n++; S.puz.pick = null; save(); if (at === 'puzzles') { draw(); $('pages').scrollTop = 0; $('puzAsk').querySelector('button').focus({ preventScroll: true }); } }
     if (b.dataset.seat) seat(b.dataset.seat); else if (b.dataset.count) count(+b.dataset.count);

@@ -320,4 +320,6 @@ const Lessons = [
 ];
 // Two groups: name, first lesson, and the one after the last.
 Lessons.parts = [['The basics', 0, 8], ['Getting better', 8, Lessons.length]];
+// A lesson opens when the one before it is finished. Finished ones stay open.
+Lessons.open = (i, done) => i === 0 || i >= Lessons.length || !!done[i] || !!done[i - 1];
 if (typeof module !== 'undefined') module.exports = Lessons;

@@ -11,7 +11,7 @@ There are thirteen lessons: eight basics and five for getting better. Each hand 
 - `js/tour.js` the walkthrough of the home page
 - `js/puzzle.js` makes the daily puzzle
 - `img/` the table pictures on the home page, and a profile picture of everybody; `tools/portraits.js` takes those from the 3D characters
-- `js/lessons.js` the thirteen lessons, in two groups (the lessons menu and its progress are in `js/ui.js`)
+- `js/lessons.js` the thirteen lessons, in two groups; each opens when the one before it is finished (the lessons menu and its progress are in `js/ui.js`)
 - `js/sculpt.js` joins simple blobs into one flat-sided, low-poly body, used for the animals and your hands
 - `js/seasons.js` winter, spring, summer and fall: colours, the view outside, and the things in the room that change
 - `js/models.js` the 3D animals, Biscuit the beagle dealer (`croupier`), your robot hands and arms, the chairs, the lodge and its furniture

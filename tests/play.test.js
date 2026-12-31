@@ -117,6 +117,12 @@ test('the practice questions in the lessons are true, and the coach agrees with 
     E.act(G, 'raise', 30); E.act(G, 'call'); E.act(G, 'fold'); E.deal(G); E.act(G, 'check'); const a = C.advise(G); assert.equal(a.move, move, who); if (move === 'raise') { assert(a.semi && C.bridge(G, a).includes('backup plan')); assert.equal(C.grade(a, 'check').g, 'ok'); }
   }
 });
+test('the next lesson opens only when the one before it is finished', () => {
+  const which = done => L.map((_, i) => i).filter(i => L.open(i, done)).join();
+  assert.equal(which({}), '0'); assert.equal(which({ 0: {} }), '0,1'); assert.equal(which({ 0: {}, 1: {} }), '0,1,2');
+  assert.equal(which(Object.fromEntries([...Array(8).keys()].map(i => [i, {}]))), '0,1,2,3,4,5,6,7,8'); // who finished the basics before goes on with lesson 9
+  assert.equal(which({ 4: {} }), '0,4,5'); assert(L.open(L.length, {})); // finished ones stay open, and so does playing for real
+});
 test('every pair is worth a raise when nobody has bet yet', () => {
   for (const n of [2, 4, 6]) for (let r = 0; r < 13; r++) for (let button = 0; button < n; button++) {
     const used = new Set([r * 4, r * 4 + 1]), rest = [...Array(52).keys()].filter(c => !used.has(c)), G = E.newHand({ players: IDS.slice(0, n).map(id => ({ id, name: id, stack: 1000 })), button, rig: { hands: [[r * 4, r * 4 + 1], ...Array.from({ length: n - 1 }, () => rest.splice(0, 2))], board: rest.splice(0, 5) } });

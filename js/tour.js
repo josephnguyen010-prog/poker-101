@@ -4,7 +4,7 @@ const Tour = (() => {
   const STEPS = [
     { title: 'Hi! I am Biscuit.', text: 'I am the dealer here. Let me show you around. It is quick.', next: 'Show me', skip: 'Skip' },
     { at: '#playCard .two-up', title: 'Play a hand here', text: 'Press the yellow button to sit down with the animals. The white one changes who you play. The chips are only pretend.', fresh: 'Never played? Press the yellow button, and I will teach you from the start. The white one takes you straight to a game. The chips are only pretend.' },
-    { at: '#trail', small: '#trail header', title: 'Learn here', text: 'Start with the eight basics. After that there are five more. The gold chip is your next lesson, and it turns green when you finish it.' },
+    { at: '#trail', small: '#trail header', title: 'Learn here', text: 'Start with the eight basics. After that there are five more. The gold chip is your next lesson. Finish it, and the next one opens.' },
     { at: '#puzCard', small: '#puzCard button', title: 'A new puzzle every day', text: 'You see one hand and pick a move. Then I tell you which move is best, and why.' },
     { at: '#levelCard', title: 'This is your level', text: 'Every good choice fills the bar. When it is full, you get the next chip. Losing a hand never takes it away.' },
     { at: '#side', title: 'This is the menu', text: 'It takes you to every page. While you play, press the little house at the top to come back here.' },
