@@ -37,9 +37,9 @@ const Models = (() => {
   const mesh = (parts, shadow = true) => { const m = new T.Mesh(parts.isBufferGeometry ? parts : geo(parts), paint); m.castShadow = shadow; m.receiveShadow = true; return m; };
 
   const INK = '#241c1e', { ball, limb, skin, flip, join } = Sculpt, pair = f => [-1, 1].flatMap(f);
-  // A dining chair. y = 0 is the top of the cushion; the deep seat sits on four legs.
-  const seat = (cloth, dark) => [['pad', cloth, 0, -.16, -.16, 1.75, .32, 2.08], ['box', '#6b4327', 0, -.38, -.2, 1.7, .16, 2.05], ['pad', cloth, 0, .98, -1.28, 1.5, 1.5, .26], ['box', '#7a4e2e', 0, 1.86, -1.3, 1.86, .22, .26], ['box', '#7a4e2e', 0, .08, -1.3, 1.7, .16, .2], ['box', dark, 0, .98, -1.43, 1.3, 1.3, .06],
-    ...pair(s => [['box', '#7a4e2e', s * .84, .7, -1.3, .17, 2.4, .22], ['box', '#6b4327', s * .74, -.85, .68, .17, .9, .17], ['box', '#6b4327', s * .74, -.85, -.98, .17, .9, .17]])];
+  // A dining chair. y = 0 is the top of the cushion; the deep seat sits on four legs that reach down to the floor.
+  const seat = (cloth, dark, floor) => [['pad', cloth, 0, -.16, -.16, 1.75, .32, 2.08], ['box', '#6b4327', 0, -.38, -.2, 1.7, .16, 2.05], ['pad', cloth, 0, .98, -1.28, 1.5, 1.5, .26], ['box', '#7a4e2e', 0, 1.86, -1.3, 1.86, .22, .26], ['box', '#7a4e2e', 0, .08, -1.3, 1.7, .16, .2], ['box', dark, 0, .98, -1.43, 1.3, 1.3, .06],
+    ...pair(s => [['box', '#7a4e2e', s * .84, .7, -1.3, .17, 2.4, .22], ...[.68, -1.1].map(z => ['box', '#6b4327', s * .74, (floor - .4) / 2, z, .19, -.4 - floor, .19]), ['box', '#6b4327', s * .74, floor * .72, -.21, .1, .12, 1.7]])];
   // An eye: a dark rim, a coloured block-ball, a pupil and one square glint.
   const eye = (s, x, y, z, r, iris, open = .62, out = .3) => { const a = Math.atan(s * out), p = (d, u = 0, v = 0) => [s * x + Math.sin(a) * d + Math.cos(a) * u, y + v, z + Math.cos(a) * d - Math.sin(a) * u];
     return [['round', iris, ...p(0), r, r, r * .8, 0, a, 0], ['round', INK, ...p(r * .5), r * open, r * open, r * .5, 0, a, 0], ['box', '#ffffff', ...p(r * .92, -r * .26, r * .3), r * .3, r * .3, r * .2, 0, a, 0]]; };
@@ -162,9 +162,9 @@ const Models = (() => {
     if (id === 'you') return [-1, 1].map(s => ({ s, hand: mesh(s < 0 ? once('mine', () => hand(s)) : flip(built.mine)), arm: sleeve(s) }));
     const [fur, , r, x, y, z = .15] = ARM[id], own = id === 'owl', bone = (len, a, b) => skin([limb(fur, [0, 0, 0], [0, len, 0], r * a, r * b)], .13);
     return [-1, 1].map(s => {
-      const rest = own ? [s * .5, .32, .84] : [s * .42, .13, 1.04], arm = mesh(once(id + 'upper', () => own ? wingBlade() : bone(UPPER, 1.28, 1.04))), low = own ? null : mesh(once(id + 'lower', () => bone(FORE, 1.08, .9))), hand = mesh(once(id + 'hand' + s, () => own ? wingTip(s) : paw(id, s)));
+      const rest = own ? [s * .5, .34, .84] : [s * .42, .03 + r * (id === 'bear' ? 1.12 : 1.1), id === 'bear' ? .84 : 1.04], arm = mesh(once(id + 'upper', () => own ? wingBlade() : bone(UPPER, 1.28, 1.04))), low = own ? null : mesh(once(id + 'lower', () => bone(FORE, 1.08, .9))), hand = mesh(once(id + 'hand' + s, () => own ? wingTip(s) : paw(id, s)));
       arm.position.set(s * x, y, z);
-      return { s, arm, low, hand, wrist: own ? new T.Vector3(s * .1, 0, -.08) : new T.Vector3(s * r * .34, -r * .06, -r * .45), pole: new T.Vector3(s * (own ? .3 : .6), -.8, -.1).normalize(), rest: new T.Vector3(...rest), at: new T.Vector3(...rest), to: new T.Vector3(...rest) };
+      return { s, arm, low, hand, over: r * 1.2 + (id === 'dog' ? -.28 : .02), wrist: own ? new T.Vector3(s * .1, 0, -.08) : new T.Vector3(s * r * .34, -r * .06, -r * .45), pole: new T.Vector3(s * (own ? .3 : .6), -.8, -.1).normalize(), rest: new T.Vector3(...rest), at: new T.Vector3(...rest), to: new T.Vector3(...rest) };
     });
   }
   // Bend an arm so it runs from its shoulder, round an elbow that hangs down and out, to wherever the hand is.
@@ -176,7 +176,10 @@ const Models = (() => {
   function reach(a) {
     a.hand.position.copy(a.at); wrist.addVectors(a.at, a.wrist); const from = a.arm.position; if (!a.low) return lay(a.arm, from, wrist, a.pole, 1); way.subVectors(wrist, from);
     const d = way.length(), k = Math.max(1, d / (UPPER + FORE - .03)), u = UPPER * k, f = FORE * k, x = (u * u - f * f + d * d) / (2 * d); way.normalize();
-    droop.copy(a.pole).addScaledVector(way, -a.pole.dot(way)).normalize(); elbow.copy(from).addScaledVector(way, x).addScaledVector(droop, Math.sqrt(Math.max(0, u * u - x * x)));
+    droop.copy(a.pole).addScaledVector(way, -a.pole.dot(way)).normalize(); const bend = Math.sqrt(Math.max(0, u * u - x * x)); elbow.copy(from).addScaledVector(way, x);
+    // The table top is at y = 0 (lower for the dealer, who stands): an elbow that would go through it swings out to the side until the whole arm lies above it.
+    const flat = Math.hypot(way.x, way.z), most = (a.over - elbow.y) / (bend * flat || 1); if (droop.y / (flat || 1) < most) { const c = Math.min(1, most), out = Math.sqrt(1 - c * c) * a.s; droop.set(-way.x * way.y * c + way.z * out, flat * flat * c, -way.z * way.y * c - way.x * out).divideScalar(flat); }
+    elbow.addScaledVector(droop, bend);
     lay(a.arm, from, elbow, a.pole, UPPER); lay(a.low, elbow, wrist, a.pole, FORE);
   }
   // Your hand sits on the edge of a card at `at`, tilted like the card; the sleeve runs from the wrist.
@@ -268,7 +271,7 @@ const Models = (() => {
     const [bx, by, bz] = front(-.27, .2, .05), body = mesh(once('dealer', () => geo([
       [new T.LatheGeometry(OUT.map(([y, r]) => new T.Vector2(r, y)), 16).scale(1, 1, DEEP), DARK], cloth(SHIRT, V.map(y => [y, -w(y), w(y)]), .025), cloth(SATIN, edge(1), .045, 1), cloth(SATIN, edge(-1), .045, 1),
       ...[-.2, -.42, -.64].map(y => ['ball', '#e0b04a', ...front(0, y, .02), .04, .04, .03]), ['box', '#e0b04a', bx, by, bz, .2, .09, .03, 0, -.45, 0],
-      ...pair(s => [['ball', SHIRT, s * .37, .42, .01, .2, .19, .2], ['pad', SHIRT, s * .11, .63, .25, .17, .13, .05, -.35, s * .35, s * .32], ['pad', '#a3242c', s * .115, .53, .4, .19, .17, .08, 0, s * .2, s * .16], ['pad', '#1b1b21', s * .23, -1.32, 0, .4, .8, .46], ['pad', '#121216', s * .23, -1.64, .1, .36, .16, .66]]), ['pad', '#7f1a21', 0, .53, .425, .09, .11, .09]
+      ...pair(s => [['ball', SHIRT, s * .37, .42, .01, .2, .19, .2], ['pad', SHIRT, s * .11, .63, .25, .17, .13, .05, -.35, s * .35, s * .32], ['pad', '#a3242c', s * .115, .53, .4, .19, .17, .08, 0, s * .2, s * .16], ['pad', '#1b1b21', s * .23, -1.63, 0, .4, 1.42, .46], ['pad', '#121216', s * .23, -2.26, .1, .36, .16, .66]]), ['pad', '#7f1a21', 0, .53, .425, .09, .11, .09]
     ])));
     const TAN = '#cf9358', CREAM = '#fff6e8', EARS = '#7a4a2b', head = mesh(once('dealerHead', () => both([
       limb(TAN, [0, .1, -.02], [0, .42, 0], .22, .26), ball(TAN, [0, .64, -.02], [.47, .43, .43]), ...pair(s => ball(TAN, [s * .2, .5, .2], [.22, .2, .22], { k: .1 })),

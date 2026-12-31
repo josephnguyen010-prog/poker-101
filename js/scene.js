@@ -2,7 +2,7 @@
 // Scene.sync(view) tells it what the table looks like now, and it glides everything into place.
 const Scene = (() => {
   if (!Models) return null;
-  const T = THREE, M = Models, GROUND = -1.32, V = (x, y, z) => new T.Vector3(x, y, z);
+  const T = THREE, M = Models, GROUND = -2, V = (x, y, z) => new T.Vector3(x, y, z);
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   let R, scene, camera, box, freeRect, area = null, labels, view = null, fit = { d: 26, oy: 0 }, yaw = 0, yawTo = 0, dead = false, paused = false, dirty = true, last = 0, clock = 0;
   let rx = 4.5, rz = 2.8, seats = [], host, mine, table, cards = {}, flames = [], glow, snow, sky, sunlight, bulbMat, decor, season, swing, button, frames = {}, seatKey = '', handKey = '';
@@ -199,7 +199,7 @@ const Scene = (() => {
     for (const s of seats) if (s.g) { scene.remove(s.g, s.chair); s.puffs?.forEach(p => scene.remove(p)); } if (table) scene.remove(table);
     [rx, rz] = [5.2, 3];
     const all = ids.length - 1, n = all > 3 ? 5 : all > 1 ? 3 : 1, a = rx + .28, b = rz + NEAR; // the near side comes right up to your chair
-    table = M.mesh([['disc', '#4e2d1a', 0, -.2, NEAR, a, .34, b + .28], ['ring', '#74452a', 0, -.05, NEAR, rx + .13, 3.4, b + .13], ['disc', '#2a7a53', 0, 0, NEAR, rx - .06, .03, b - .06], ['cyl', '#5b3620', 0, -.85, NEAR, 1.1, 1, 1], ['cyl', '#4e2d1a', 0, -1.26, NEAR, 1.9, .12, 1.5]]);
+    table = M.mesh([['disc', '#4e2d1a', 0, -.2, NEAR, a, .34, b + .28], ['ring', '#74452a', 0, -.05, NEAR, rx + .13, 3.4, b + .13], ['disc', '#2a7a53', 0, 0, NEAR, rx - .06, .03, b - .06], ['cyl', '#5b3620', 0, GROUND / 2 - .1, NEAR, 1.1, -.2 - GROUND, 1], ['cyl', '#4e2d1a', 0, GROUND + .06, NEAR, 1.9, .12, 1.5]]);
     scene.add(table);
     // Everyone, the dealer too, is the same distance from the next one, all along the far side from your left to your right.
     // Degrees around the table: 90 is straight across from you, below 0 and above 180 is on your side.
@@ -216,7 +216,7 @@ const Scene = (() => {
       // Their things lie on the line from their chair to the middle of the table, with their chips to the far side of it.
       const far = mid.x > 0 && !facing ? V(mid.z, 0, -mid.x) : V(-mid.z, 0, mid.x), spot = (d, f, y = 0) => at.clone().addScaledVector(mid, d).addScaledVector(far, f).setY(y), out = 1.65, full5 = all === 5, own = facing ? full5 ? spot(out - .55, 1.4) : spot(out, 1.45) : corner ? spot(out, full5 ? -.95 : -1.3) : spot(out, n === 5 ? 1.28 : .92); // `own` is where their chips stand, clear of everyone's cards at the end
       // Everyone has a chair of their own, standing still while they bounce.
-      const chair = M.mesh(M.seat(...CLOTH[id])); chair.position.set(at.x, -.62 * big, at.z); chair.rotation.y = turn; chair.scale.setScalar(big); scene.add(chair);
+      const chair = M.mesh(M.seat(...CLOTH[id], GROUND / big + .62)); chair.position.set(at.x, -.62 * big, at.z); chair.rotation.y = turn; chair.scale.setScalar(big); scene.add(chair);
       return { id, g, chair, cig, paw, lit: 0, light: 0, at, turn, beside: !facing && !corner, top: Math.max(M.BRIMS.includes(outfit[id][0]) ? 0 : EARS[id], .55 + extra.userData.top) * big, gaze: 0, gazeTo: 0, lift: 0, liftTo: 0, until: 2 + Math.random() * 7, hold: V(Math.sin(turn) * 1.32 * big, .05 + .7 * .78, Math.cos(turn) * 1.32 * big).add(at), lay: V((side || 1) * lx, 0, !facing && !corner && n === 5 ? Math.max(lz, own.z + .82) : lz), won: facing ? spot(out, -1.45) : corner ? V(side * 1.5, 0, -.8) : n < 5 ? V(side < 0 ? -2.7 : 3.2, 0, 2.45) : V(side < 0 ? -2.6 : 2.1, 0, 3.02), inn: spot(out + (facing ? 0 : .14), 0), bet: facing ? spot(out + .15, -.98) : spot(out + 1.15, 0), stack: own, dealer: corner ? full5 ? spot(out + .55, -1.15, .06) : spot(out, 1.15, .06) : spot(out + (facing ? full5 ? .7 : .78 : .5), facing ? full5 ? .8 : .98 : n === 3 ? -1.75 : -1.15, .06), hop: 0, slump: 0, look: 0 };
     });
     // The D disc and the winnings slide off any cards that will be laid out at the end, by the shortest way that stays on the table.
@@ -367,7 +367,7 @@ const Scene = (() => {
         if (p.folded || G.done) h.to.copy(h.rest);
         else {
           const size = cardSize(false), { side, tilt, yaw, at } = grip(s, size);
-          s.grab = { x: side + size * .47, y: -size * (s.id === 'owl' ? .22 : .38), size, tilt }; corner(h.to, s, u, at, tilt, s.grab.y, .06);
+          s.grab = { x: side + size * .47, y: -size * (s.id === 'owl' ? .22 : s.id === 'bear' ? .36 : .38), size, tilt }; corner(h.to, s, u, at, tilt, s.grab.y, .06);
         }
         if ((v.quiet || calm.matches) && !(s.on && s.paw?.h === h)) { h.at.copy(h.to); M.reach(h); }
       });
