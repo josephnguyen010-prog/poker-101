@@ -9,14 +9,14 @@ const Lessons = [
     hands: ['Ah Kc', '9c 4d', 'Jc 6s', '9d 8d'], board: 'Kd 8s 3h 5c 2s',
     bots: { owl: 'ffff', fox: 'ffff', bear: 'cccc' },
     steps: [
-      { hello: true, title: 'Welcome! I am Biscuit.', text: 'I deal the cards. I used to play too, but my tail kept giving me away. We will play one hand together, nice and slow, and I will explain every new word. Do not worry about mistakes. The chips are only pretend.' },
-      { at: 'pot', title: 'What are we trying to do?', text: 'Win the chips in the middle. That pile is called the pot. You can win it in two ways: have the best cards at the end, or be the only one who did not give up.' },
+      { hello: true, title: 'Welcome! I am Biscuit.', text: 'I deal the cards. I used to play too, but my tail kept giving me away. This game is called Texas Hold’em. It is the poker most people play. We will play one hand, which means one round, nice and slow, and I will explain every new word. Do not worry about mistakes. The chips are only pretend.' },
+      { at: 'pot', title: 'What are we trying to do?', text: 'Win the chips in the middle. That pile is called the pot. Each chip color is worth a different amount, but I always add them up for you. You can win the pot in two ways: have the best cards at the end, or be the only one who did not give up.' },
       { at: 'hero', title: 'The cards', text: 'There are 52 cards. Each one has a suit: hearts, diamonds, clubs or spades. No suit beats another. From low to high, the cards go 2 to 10, then J, Q, K, A. Those are the jack, queen, king and ace.' },
       { at: 'hero', title: 'These two cards are yours', text: 'Only you can see them. Owl, Fox and Bear have two secret cards each, too.' },
-      { at: 'board', title: 'These cards are for everyone', text: 'Everybody shares the five cards that go here. First come three, called the flop. Then one more, called the turn. Then the last one, called the river. You mix them with your two cards and use the best five.' },
+      { at: 'board', title: 'These cards are for everyone', text: 'Everybody shares the five cards that go here. First come three, called the flop. Then one more, called the turn. Then the last one, called the river. You mix them with your two cards and use the best five. That can be both of yours, just one, or even none.' },
       { at: 'pot', title: 'Why are there chips already?', text: 'Two players must make a small bet before the cards come, so there is always something to win. Those bets are called blinds.', list: [['Small blind', '5 chips. This time Owl pays it.'], ['Big blind', '10 chips. The next player pays it. This time that is Fox.']], then: 'Nobody else pays a blind. A blind is not a buy-in. Your buy-in is the chips you sit down with. Here that is 1,000.' },
       { at: 'button', title: 'See the round D in front of you?', text: 'It is called the dealer button. It shows who pays the blinds and who chooses last. The next player after the D pays the small blind. After the flop, the player with the D chooses last. That is the best spot, because you see what everyone else does first. The D moves one seat every hand, so everybody gets a turn.' },
-      { at: 'pot', title: 'Five things you can do', text: 'We go around the table. On your turn, you pick one of these:', list: [['Fold', 'Give up your cards.'], ['Check', 'Stay for free, if nobody has bet.'], ['Bet', 'Put chips in first.'], ['Call', 'Pay the same as the last bet.'], ['Raise', 'Make the bet bigger.']], then: 'The blinds count as a bet. So right now you can fold, call or raise. When everyone still playing has paid the same, the next cards come.' },
+      { at: 'pot', title: 'Five things you can do', text: 'We go around the table to the left. On your turn, you pick one of these:', list: [['Fold', 'Give up your cards until next hand.'], ['Check', 'Stay for free, if nobody has bet.'], ['Bet', 'Put chips in first.'], ['Call', 'Pay the same as the last bet.'], ['Raise', 'Make the bet bigger.']], then: 'The blinds count as a bet. So right now you can fold, call or raise. If somebody raises, the others have to choose again. When everyone still playing has paid the same, the next cards come.' },
       { at: 'hero', title: 'Are they good cards?', text: 'Before you pay, ask three things about your two cards:', checks: true, then: 'A pair, or two high cards? Play. Only the last one? Maybe, if you choose late and nobody raised. All no? Fold. Ace and king are the two highest cards, so this is a great start!' }
     ],
     notes: [
@@ -82,7 +82,7 @@ const Lessons = [
     hands: ['Kd Tc', 'Qc 3h', '9c 8c', 'Js 4h'], board: 'Th 7s 2c 4d 3s',
     bots: { owl: 'ffff', fox: 'cccc', bear: 'ffff' },
     steps: [
-      { at: 'hero', title: 'See the round D?', text: 'That is the dealer button. Biscuit the dealer hands out the cards, but the D sits with one of the players. This time it is yours. After the shared cards come, the player with the D goes last.' },
+      { at: 'hero', title: 'See the round D?', text: 'That is the dealer button. Biscuit the dealer hands out the cards, but the D sits with one of the players. This time it is yours. Before the flop, the player after the big blind goes first. After the flop, the first player after the D goes first, and the D goes last.' },
       { at: 'pot', title: 'Last is the best place', text: 'You see what everyone does before you choose. It is like peeking first. So with the button, you can play a few more hands. When you go early, only play very good ones.' }
     ],
     notes: [
@@ -106,7 +106,9 @@ const Lessons = [
     bots: { owl: 'ffff', fox: 'ffff', bear: 'cccc' },
     steps: [
       { at: 'hero', title: 'Strong cards should earn chips', text: 'If you have a good hand and stay quiet, you win a tiny pot. If you bet, players with weaker hands may pay you.' },
-      { at: 'pot', title: 'How much should you bet?', text: 'About half of the pot is a good size. Too small, and it is cheap for them to get lucky. Too big, and everyone runs away. Press the small button beside Bet, then “Half pot”.' }
+      { at: 'pot', title: 'How much should you bet?', text: 'About half of the pot is a good size. Too small, and it is cheap for them to get lucky. Too big, and everyone runs away. Press the small button beside Bet, then “Half pot”.' },
+      { at: 'hero', title: 'What does “Raise to 30” mean?', text: 'It means 30 altogether, not 30 more. If 10 of your chips are already in, you add 20. There is a smallest raise, too: you must go up by at least as much as the last player did. The big blind is 10, so the first raise is to 20 or more.' },
+      { at: 'hero', title: 'Betting everything', text: 'You can bet all your chips. That is called going all in. Then nobody can ask you for more. If a bet is bigger than your pile, you can still go all in to stay, but you can only win that much from each player. When you run out here, I give you new chips. At a real table you would have to buy in again.' }
     ],
     notes: [
       'An ace and a queen are both big cards. Raise now, so the others pay to play with you. Before the flop, 30 or 40 is a normal raise, and 100 is a lot.',
@@ -116,7 +118,7 @@ const Lessons = [
     ],
     end: 'Bear only had a small pair, but Bear hates to fold. Betting your good hands against players like Bear is how you win the most chips.',
     rule: 'Good hand? Bet about half the pot, and let them pay you.',
-    words: [['Bet', 'Put chips in first. The others must pay the same, or fold.'], ['Call', 'Pay the same as the last bet, so you can stay.'], ['Raise', 'Make the bet bigger. Now the others must pay more.'], ['Top pair', 'One of your cards matches the biggest shared card.'], ['Value bet', 'A bet with a good hand, so that weaker hands pay you.']],
+    words: [['Bet', 'Put chips in first. The others must pay the same, or fold.'], ['Call', 'Pay the same as the last bet, so you can stay.'], ['Raise', 'Make the bet bigger. Now the others must pay more.'], ['Top pair', 'One of your cards matches the biggest shared card.'], ['Value bet', 'A bet with a good hand, so that weaker hands pay you.'], ['All in', 'Bet every chip you have.']],
     quiz: { ask: 'You have a good hand, and the pot is 100. How much do you bet?', right: 0, answers: [
       ['About 50', 'Half the pot. Big enough to earn chips, and small enough that they may pay.'],
       ['About 5', 'That is too small. It is cheap for everyone to stay and get lucky.'],

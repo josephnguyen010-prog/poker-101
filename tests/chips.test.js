@@ -18,7 +18,7 @@ for (const n of [2, 4, 6]) test(`${n} players: chips follow the game`, () => {
       G.players.forEach((p, i) => {
         assert.equal(T.sum('own' + i), p.stack - (G.done ? G.result.won[i] : 0)); assert.equal(T.sum('bet' + i), G.done ? 0 : p.bet); assert.equal(T.sum('win' + i), G.done ? G.result.won[i] : 0);
       });
-      assert.equal(T.sum('pot'), G.done ? 0 : G.players.reduce((t, p) => t + p.total - p.bet, 0)); most = Math.max(most, T.all.size);
+      assert.equal(T.sum('pot'), G.done ? 0 : G.players.reduce((t, p) => t + p.total - p.bet, 0)); const n = {}; for (const c of T.all) most = Math.max(most, n[c.v] = (n[c.v] || 0) + 1);
       // No two chips end up in the same place, and nobody leaves before they arrived.
       const spots = new Set(); for (const c of T.all) { const e = c.legs.at(-1) || c.at, k = [e.pile.key, e.col, e.high].join(); assert(!spots.has(k), k); spots.add(k); c.legs.forEach((l, i) => i && assert(l.at >= c.legs[i - 1].at + c.legs[i - 1].time - 1e-9)); }
       return total;
@@ -31,5 +31,5 @@ for (const n of [2, 4, 6]) test(`${n} players: chips follow the game`, () => {
     }
     if (h % 9 === 0) T.finish(); stacks = G.players.map(p => p.stack);
   }
-  console.log(n, 'players, most chips on the table at once:', most); assert(most < 420);
+  console.log(n, 'players, most chips of one color at once:', most); assert(most <= 200); // js/scene.js draws up to 200 of each
 });

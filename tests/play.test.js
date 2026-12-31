@@ -65,6 +65,8 @@ test('every lesson says hello, and no poker word is missing from the lessons', (
   assert(L[0].steps[0].hello && L.slice(1).every(l => l.hello)); const words = L.flatMap(l => l.words.map(w => w[0])); assert.equal(new Set(words).size, words.length);
   for (const w of ['Pot', 'Blinds', 'Flop', 'Turn', 'River', 'Fold', 'Check', 'Bet', 'Bluff', 'Draw', 'Showdown', 'Call', 'Raise', 'Kicker', 'Split pot']) assert(words.includes(w), w);
   const says = i => JSON.stringify(L[i].steps), lists = L[0].steps.filter(s => s.list); assert.deepEqual(lists.map(s => s.list.map(m => m[0])), [['Small blind', 'Big blind'], ['Fold', 'Check', 'Bet', 'Call', 'Raise']]); assert(lists.every(s => s.then) && /not a buy-in/.test(lists[0].then)); assert(L[0].button === 0 && L[0].steps.some(s => s.at === 'button' && s.text.includes('dealer button'))); // you have the D
+  // The little things a new player trips over, each in the lesson where it first comes up.
+  for (const [i, w] of [[0, 'Texas Hold’em'], [0, 'one round'], [0, 'chip color'], [0, 'just one, or even none'], [0, 'to the left'], [0, 'choose again'], [0, 'dealer button'], [3, 'after the big blind goes first'], [4, '30 altogether'], [4, 'going all in']]) assert(says(i).includes(w), w);
   for (const w of ['52 cards', 'No suit beats another', 'Small blind', 'Big blind']) assert(says(0).includes(w), w);
   for (const w of ['highest card', 'A\u00a02\u00a03\u00a04\u00a05', 'straight flush', 'royal flush', 'kicker', 'split the pot']) assert(says(1).includes(w), w);
 });
