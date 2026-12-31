@@ -42,7 +42,7 @@
   // After a lesson: the next one not done yet, or the real game when all are.
   const following = () => { const left = Lessons.map((_, i) => i).filter(i => !S.done[i]); return left.find(i => i > S.lesson) ?? left[0] ?? Lessons.length; };
   const teaching = () => lesson() && S.step < lesson().steps.length;
-  const open = i => i === S.lesson || Lessons.open(i, S.done), LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>'; // you may stay in a lesson you started before there were locks
+  const open = i => i === S.lesson || Lessons.open(i, S.done); // you may stay in a lesson you started before there were locks
   const part = i => Lessons.parts.find(p => i < p[2]), learned = () => { const [, a, b] = Lessons.parts[0]; for (let i = a; i < b; i++) if (!S.done[i]) return false; return true; }; // all the basics
 
   // Looks at the state and does the next thing. Safe to call again after a reload.
@@ -225,7 +225,7 @@
     const at = document.activeElement?.dataset?.lesson;
     const n = count(), all = Lessons.length, free = !lesson(), pct = S.chose ? Math.round(S.right / S.chose * 100) : 0;
     html($('progress'), `<p><b>${n} of ${all}</b> ${n === all ? 'done. Well played!' : 'done'}</p><i role="progressbar" aria-label="Lessons done" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${n}" style="--v:${n / all * 100}%"></i>`);
-    html($('lessonList'), Lessons.map((l, i) => { const d = S.done[i], now = i === S.lesson, p = part(i), shut = !open(i); return `${i === p[1] ? `<li class="part">${p[0]}</li>` : ''}<li class="${state(i)}${d ? ' ticked' : ''}${shut ? ' shut' : ''}"><button type="button" data-lesson="${i}"${now ? ' aria-current="step"' : ''}${shut ? ' aria-disabled="true"' : ''}><span class="mark">${d ? TICK : shut ? LOCK : i + 1}</span><span><b>${l.title}</b><small>${now && !S.G.done ? 'You are here' : d ? `Done${d.of ? `, ${d.right} of ${d.of} good choices` : ''}` : shut ? `Finish lesson ${i} first` : l.about}</small></span></button></li>`; }).join(''));
+    html($('lessonList'), Lessons.map((l, i) => { const d = S.done[i], now = i === S.lesson, p = part(i), shut = !open(i); return `${i === p[1] ? `<li class="part">${p[0]}</li>` : ''}<li class="${state(i)}${d ? ' ticked' : ''}${shut ? ' shut' : ''}"><button type="button" data-lesson="${i}"${now ? ' aria-current="step"' : ''}${shut ? ' aria-disabled="true"' : ''}><span class="mark">${d ? TICK : i + 1}</span><span><b>${l.title}</b><small>${now && !S.G.done ? 'You are here' : d ? `Done${d.of ? `, ${d.right} of ${d.of} good choices` : ''}` : shut ? `Finish lesson ${i} first` : l.about}</small></span></button></li>`; }).join(''));
     html($('real'), `<button type="button" data-lesson="${all}" class="${free ? 'now' : ''}"${free ? ' aria-current="step"' : ''}><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${Art.pips.s}"/></svg></span><span><b>Play for real</b><small>${free ? 'You are here' : 'The coach still helps'}</small></span></button>${S.chose ? `<p>${num(S.hands)} hand${S.hands === 1 ? '' : 's'} played.${S.net ? ` You are ${S.net > 0 ? 'up' : 'down'} ${num(Math.abs(S.net))} chips.` : ''} ${pct}% good choices.</p>` : ''}`);
     if (at && document.activeElement === document.body) menu.querySelector(`[data-lesson="${at}"]`).focus({ preventScroll: true });
     $('openLessons').setAttribute('aria-label', `${free ? '' : `Lesson ${S.lesson + 1}: ${lesson().title}. `}Lessons, ${n} of ${all} done`);

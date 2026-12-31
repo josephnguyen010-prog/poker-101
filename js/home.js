@@ -4,8 +4,8 @@ const Home = ({ S, save, num, menuCount, order }) => {
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, GO = svg('<path d="M9.500 6l6 6-6 6"/>'), TICK = svg('<path d="M5 12.500l4.500 4.500L19 7.500"/>');
   const chip = (col, on, text) => `<svg class="chip" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="${col}"/><circle cx="32" cy="32" r="26.500" fill="none" stroke="${on}" stroke-width="9" stroke-dasharray="11 16.750"/><circle cx="32" cy="32" r="21" fill="${col}"/><circle cx="32" cy="32" r="18.500" fill="none" stroke="${on}" stroke-width="1.500" opacity=".6"/>${text}</svg>`;
   const word = (t, col) => `<text x="32" y="39.500" text-anchor="middle" fill="${col}" style="font:700 21px var(--head)">${t}</text>`, tick = '<path d="M23 33l6.500 6.500L42 26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
-  const lock = '<g fill="none" stroke="#cbb9a8" stroke-width="3.500" stroke-linejoin="round"><path d="M23 30h18v14H23zM26.500 30v-4.500a5.500 5.500 0 0 1 11 0V30"/></g>', open = i => i === S.lesson || Lessons.open(i, S.done);
-  const medal = (d, now, i) => !d && !now && !open(i) ? chip('#33281f', '#5d4d40', lock) : d ? chip('#2f8159', '#fff', tick) : now ? chip('#f0b64a', '#2a2420', word(i + 1, '#2a2420')) : chip('#4a3b30', '#8d7b6b', word(i + 1, '#f8f1e8'));
+  const open = i => i === S.lesson || Lessons.open(i, S.done);
+  const medal = (d, now, i) => d ? chip('#2f8159', '#fff', tick) : now ? chip('#f0b64a', '#2a2420', word(i + 1, '#2a2420')) : chip('#4a3b30', '#8d7b6b', word(i + 1, '#f8f1e8'));
   const html = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
   const names = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`;
   const bar = (v, label) => `<i class="meter" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v)}" style="--v:${v}%"></i>`;
