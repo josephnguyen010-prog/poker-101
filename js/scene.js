@@ -374,8 +374,8 @@ const Scene = (() => {
     });
     const F = frames.focus; F.visible = !!v.focus && !(v.focus === 'hero' && wait() > .05); // nothing to point at before the cards are up
     if (v.focus) {
-      const [w, h] = { hero: [hero * 2.2, hero * 1.58], board: [gap * 5 + .25, bs * 1.65], pot: [3, 1.35] }[v.focus]; F.geometry.dispose(); F.geometry = frameGeo(w, h, .11, .22);
-      if (v.focus === 'hero') { F.position.set(0, HERO().y - .02, HERO().z - .02); F.rotation.x = stand; } else { F.position.set(v.focus === 'pot' ? -.2 : 0, .06, v.focus === 'pot' ? potAt.z : bz); F.rotation.x = -Math.PI / 2; }
+      const [w, h] = { hero: [hero * 2.2, hero * 1.58], board: [gap * 5 + .25, bs * 1.65], pot: [3, 1.35], button: [1, 1] }[v.focus]; F.geometry.dispose(); F.geometry = frameGeo(w, h, .11, .22);
+      if (v.focus === 'hero') { F.position.set(0, HERO().y - .02, HERO().z - .02); F.rotation.x = stand; } else if (v.focus === 'button') { F.position.set(button.t.x, .07, button.t.z); F.rotation.x = -Math.PI / 2; } else { F.position.set(v.focus === 'pot' ? -.2 : 0, .06, v.focus === 'pot' ? potAt.z : bz); F.rotation.x = -Math.PI / 2; }
     }
     if (v.quiet || calm.matches) { for (const o of [...Object.values(cards), button]) { o.wait = 0; o.p.copy(o.t); o.tilt = o.tTilt; o.f = o.tf; o.s = o.ts; } }
     place(potAt);
